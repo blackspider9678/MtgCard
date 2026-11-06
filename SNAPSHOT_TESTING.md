@@ -31,6 +31,8 @@ The distributable is `fabric/build/libs/MtgCard-fabric-1.7.2-26.4-snapshot-7.jar
   artwork, a large preview, and prices.
 - After a restart, card store inventory widgets appeared in their intended
   position, including after resizing the window.
+- Loaded artwork survives the native-image upload cleanup; disconnect and client
+  shutdown release GPU textures on the client thread.
 - Existing display geometry regression checks passed for complete quads,
   winding, bounds, and separated depth layers.
 

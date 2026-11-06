@@ -246,6 +246,10 @@ public final class CardArtManager {
             clearRequestState();
             clearMemoryTextures();
         });
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            clearRequestState();
+            clearMemoryTextures();
+        });
     }
 
     /**
@@ -751,8 +755,15 @@ public final class CardArtManager {
     }
 
     public static void clearMemoryTextures() {
+        Minecraft client = Minecraft.getInstance();
+        if (!client.isSameThread()) {
+            // Fabric disconnect callbacks may run on Netty's event loop.
+            client.execute(CardArtManager::clearMemoryTextures);
+            return;
+        }
         for (TextureRef ref : TEX.values()) {
-            try { ref.tex().close(); } catch (Throwable ignored) {}
+            // The manager owns registered TextureResources; release them exactly once.
+            client.getTextureManager().release(ref.id());
         }
         TEX.clear();
     }
@@ -1203,7 +1214,6 @@ public final class CardArtManager {
             TextureRef old = TEX.remove(artKey);
             if (old != null) {
                 try { Minecraft.getInstance().getTextureManager().release(old.id()); } catch (Throwable ignored) {}
-                try { old.tex().close(); } catch (Throwable ignored) {}
             }
 
             int imageWidth = img.getWidth();
@@ -1250,7 +1260,6 @@ public final class CardArtManager {
         TextureRef old = TEX.remove(artKey);
         if (old != null) {
             try { Minecraft.getInstance().getTextureManager().release(old.id()); } catch (Throwable ignored) {}
-            try { old.tex().close(); } catch (Throwable ignored) {}
         }
 
         // If DISK_INDEX had a stale mapping, drop it so resolveCachedFile re-discovers
