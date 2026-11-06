@@ -5,7 +5,7 @@ import com.spider.mtgcard.client.compat.MtgGuiScaleHelper;
 import com.spider.mtgcard.client.java.CardArtManager;
 import com.spider.mtgcard.deckbox.DeckboxScreenHandler;
 import com.spider.mtgcard.util.TcgCardMeta;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
@@ -82,7 +82,7 @@ public class DeckboxScreen extends LegacyContainerScreen<DeckboxScreenHandler> {
     protected void renderBg(GuiGraphics ctx, float delta, int mouseX, int mouseY) {
         // Draw the background panel from the top-left of the PNG
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 TEX,
                 this.leftPos, this.topPos,
                 0, 0,                          // u, v
@@ -122,13 +122,12 @@ public class DeckboxScreen extends LegacyContainerScreen<DeckboxScreenHandler> {
     }
 
     private boolean isQuickCraftingSlot(Slot slot) {
-        return this.isQuickCrafting
-                && this.quickCraftSlots.contains(slot)
+        return this.quickCraftSlots.stream().anyMatch(widget -> widget.slot() == slot)
                 && !this.menu.getCarried().isEmpty();
     }
 
     private void drawSideSlotHints(GuiGraphics ctx, int mouseX, int mouseY) {
-        Slot slot = this.hoveredSlot;
+        Slot slot = hoveredSlot();
         if (slot == null) return;
 
         int idx;
@@ -162,7 +161,7 @@ public class DeckboxScreen extends LegacyContainerScreen<DeckboxScreenHandler> {
     }
 
     private void renderHoverPreview(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
-        var slot = this.hoveredSlot;
+        var slot = hoveredSlot();
         if (slot == null || !slot.hasItem() || !isMouseOverSlotArea(slot, mouseX, mouseY)) {
             lastHoverStack = ItemStack.EMPTY;
             lastTexRef = null;
@@ -248,7 +247,7 @@ public class DeckboxScreen extends LegacyContainerScreen<DeckboxScreenHandler> {
         m.translate(-texW / 2f, -texH / 2f);
         m.translate(2f, 3f);
 
-        ctx.blit(RenderPipelines.GUI_TEXTURED, ref.id(),
+        ctx.blit(GuiPipeline.TEXTURED, ref.id(),
                 0, 0, 0f, 0f, texW, texH, texW, texH, colorShadow);
 
         m.set(m00, m01, m10, m11, m20, m21);
@@ -260,7 +259,7 @@ public class DeckboxScreen extends LegacyContainerScreen<DeckboxScreenHandler> {
         m.rotate((float) Math.toRadians(angleDeg));
         m.translate(-texW / 2f, -texH / 2f);
 
-        ctx.blit(RenderPipelines.GUI_TEXTURED, ref.id(),
+        ctx.blit(GuiPipeline.TEXTURED, ref.id(),
                 0, 0, 0f, 0f, texW, texH, texW, texH, colorMain);
 
         // foil shimmer
@@ -274,7 +273,7 @@ public class DeckboxScreen extends LegacyContainerScreen<DeckboxScreenHandler> {
                 m.rotate((float) Math.toRadians(angleDeg));
                 m.translate(-texW / 2f, -texH / 2f);
 
-                ctx.blit(RenderPipelines.GUI_TEXTURED, ref.id(),
+                ctx.blit(GuiPipeline.TEXTURED, ref.id(),
                         sweep.drawU(), 0, (float) sweep.drawU(), 0f,
                         sweep.clipW(), texH,
                         texW, texH,

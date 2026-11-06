@@ -5,7 +5,7 @@ import com.spider.mtgcard.client.compat.LegacyContainerScreen;
 import com.spider.mtgcard.sleeve.SleeveCustomizerMenu;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -43,14 +43,14 @@ public final class SleeveCustomizerScreen extends LegacyContainerScreen<SleeveCu
     }
 
     @Override protected void renderBg(GuiGraphics g, float delta, int mouseX, int mouseY) {
-        g.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        g.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
         renderScroller(g);
         renderGrid(g, mouseX, mouseY);
     }
 
     private void renderScroller(GuiGraphics g) {
         int y = topPos + 15 + (int) (41.0F * scrollOffs);
-        g.blit(RenderPipelines.GUI_TEXTURED, isScrollBarActive() ? SCROLLER : SCROLLER_DISABLED,
+        g.blit(GuiPipeline.TEXTURED, isScrollBarActive() ? SCROLLER : SCROLLER_DISABLED,
                 leftPos + 119, y, 0, 0, 12, 15, 12, 15);
     }
 
@@ -65,9 +65,9 @@ public final class SleeveCustomizerScreen extends LegacyContainerScreen<SleeveCu
             int buttonY = rowY + 1;
             boolean hovered = inside(mouseX, mouseY, x, rowY + 2, 16, 18);
             Identifier sprite = menu.selectedIndex() == index ? RECIPE_SELECTED : hovered ? RECIPE_HIGHLIGHTED : RECIPE;
-            g.blit(RenderPipelines.GUI_TEXTURED, sprite, x, buttonY, 0, 0, 16, 18, 16, 18);
+            g.blit(GuiPipeline.TEXTURED, sprite, x, buttonY, 0, 0, 16, 18, 16, 18);
             if (index == 0) g.renderItem(new ItemStack(Items.BARRIER), x, rowY + 2);
-            else g.blit(RenderPipelines.GUI_TEXTURED, SleeveRegistry.values().get(index - 1).backTexture(),
+            else g.blit(GuiPipeline.TEXTURED, SleeveRegistry.values().get(index - 1).backTexture(),
                     x, rowY + 2, 0, 0, 16, 16, 16, 16, 16, 16);
         }
     }
@@ -106,7 +106,7 @@ public final class SleeveCustomizerScreen extends LegacyContainerScreen<SleeveCu
     @Override public boolean mouseDragged(MouseButtonEvent click, double dragX, double dragY) {
         if (scrolling && isScrollBarActive()) {
             int top = topPos + 14;
-            scrollOffs = Mth.clamp(((float) click.y() - top - 7.5F) / 39.0F, 0.0F, 1.0F);
+            scrollOffs = Math.clamp(((float) click.y() - top - 7.5F) / 39.0F, 0.0F, 1.0F);
             startIndex = (int) (scrollOffs * offscreenRows() + 0.5F) * COLS;
             return true;
         }
@@ -122,7 +122,7 @@ public final class SleeveCustomizerScreen extends LegacyContainerScreen<SleeveCu
         if (super.mouseScrolled(x, y, horizontal, vertical)) return true;
         if (isScrollBarActive()) {
             int rows = offscreenRows();
-            scrollOffs = Mth.clamp(scrollOffs - (float) vertical / rows, 0.0F, 1.0F);
+            scrollOffs = Math.clamp(scrollOffs - (float) vertical / rows, 0.0F, 1.0F);
             startIndex = (int) (scrollOffs * rows + 0.5F) * COLS;
         }
         return true;

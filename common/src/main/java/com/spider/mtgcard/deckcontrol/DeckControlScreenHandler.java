@@ -1,5 +1,6 @@
 package com.spider.mtgcard.deckcontrol;
 
+import com.spider.mtgcard.util.CompatSlot;
 import com.spider.mtgcard.api.TcgGameRegistry;
 import com.spider.mtgcard.item.ModItemTags;
 import com.spider.mtgcard.screen.ModScreenHandlers;
@@ -93,7 +94,7 @@ public class DeckControlScreenHandler extends AbstractContainerMenu {
         // Player inventory (3 rows)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(
+                this.addSlot(new CompatSlot(
                         inv,
                         col + row * 9 + 9,
                         invX + col * SLOT,
@@ -105,7 +106,7 @@ public class DeckControlScreenHandler extends AbstractContainerMenu {
         // Hotbar
         int hotbarY = topInv + 3 * SLOT + 4;
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(
+            this.addSlot(new CompatSlot(
                     inv,
                     col,
                     invX + col * SLOT,

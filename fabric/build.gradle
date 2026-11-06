@@ -29,12 +29,10 @@ sourceSets {
     main {
         java.srcDirs = ['src/main/java', '../common/src/main/java']
         resources.srcDirs = ['src/main/resources', '../common/src/main/resources']
-        output.resourcesDir = file("$buildDir/classes/java/main")
     }
     client {
         java.srcDirs = ['src/client/java', '../common/src/client/java']
         resources.srcDirs = ['src/client/resources', '../common/src/client/resources']
-        output.resourcesDir = file("$buildDir/classes/java/client")
     }
 }
 

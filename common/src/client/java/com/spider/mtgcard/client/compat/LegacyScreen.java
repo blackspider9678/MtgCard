@@ -10,16 +10,16 @@ public abstract class LegacyScreen extends Screen {
     }
 
     @Override
-    public final void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        render(new GuiGraphics(graphics), mouseX, mouseY, delta);
+    public final void extractRenderState(GuiGraphicsExtractor graphics) {
+        render(new GuiGraphics(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
     }
 
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics.unwrap(), mouseX, mouseY, delta);
+        super.extractRenderState(graphics.unwrap());
     }
 
     protected void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.extractBackground(graphics.unwrap(), mouseX, mouseY, delta);
+        super.extractBackground(graphics.unwrap());
     }
 
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {

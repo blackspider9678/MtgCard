@@ -1,5 +1,6 @@
 package com.spider.mtgcard.dice;
 
+import com.spider.mtgcard.util.CompatSlot;
 import com.spider.mtgcard.data.ModDataComponents;
 import com.spider.mtgcard.screen.ModScreenHandlers;
 import com.spider.mtgcard.util.MinecraftCompat;
@@ -179,13 +180,13 @@ public class DiceCustomizerScreenHandler extends AbstractContainerMenu {
     private void addPlayerSlots(Inventory playerInv, int left, int top) {
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
-                addSlot(new Slot(playerInv, col + row * 9 + 9, left + col * 18, top + row * 18));
+                addSlot(new CompatSlot(playerInv, col + row * 9 + 9, left + col * 18, top + row * 18));
             }
         }
 
         int hotbarTop = top + 58;
         for (int col = 0; col < 9; ++col) {
-            addSlot(new Slot(playerInv, col, left + col * 18, hotbarTop));
+            addSlot(new CompatSlot(playerInv, col, left + col * 18, hotbarTop));
         }
     }
 
@@ -216,7 +217,7 @@ public class DiceCustomizerScreenHandler extends AbstractContainerMenu {
         return inventory.getFreeSlot() >= 0 || inventory.getSlotWithRemainingSpace(result) >= 0;
     }
 
-    private static final class IngredientSlot extends Slot {
+    private static final class IngredientSlot extends CompatSlot {
         private final Predicate<ItemStack> predicate;
         private final int maxStackSize;
 

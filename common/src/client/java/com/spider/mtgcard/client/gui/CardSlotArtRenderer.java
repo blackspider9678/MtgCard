@@ -6,7 +6,7 @@ import com.spider.mtgcard.client.render.CardFoilUtil;
 import com.spider.mtgcard.item.ModItemTags;
 import com.spider.mtgcard.util.TcgCardMeta;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -38,7 +38,7 @@ public final class CardSlotArtRenderer {
         int y = slot.y + (SLOT_ICON_SIZE - drawH) / 2;
 
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 ref.id(),
                 x, y,
                 0f, 0f,

@@ -5,7 +5,7 @@ import com.spider.mtgcard.client.compat.MtgGuiScaleHelper;
 import com.spider.mtgcard.client.java.CardArtManager;
 import com.spider.mtgcard.graveyard.GraveyardScreenHandler;
 import com.spider.mtgcard.util.TcgCardMeta;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -141,8 +141,7 @@ public class GraveyardScreen extends LegacyContainerScreen<GraveyardScreenHandle
     }
 
     private boolean isQuickCraftingSlot(Slot slot) {
-        return this.isQuickCrafting
-                && this.quickCraftSlots.contains(slot)
+        return this.quickCraftSlots.stream().anyMatch(widget -> widget.slot() == slot)
                 && !this.menu.getCarried().isEmpty();
     }
 
@@ -150,7 +149,7 @@ public class GraveyardScreen extends LegacyContainerScreen<GraveyardScreenHandle
     protected void renderBg(GuiGraphics ctx, float delta, int mouseX, int mouseY) {
         // draw full background texture (assumes texture is 512x512)
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 TEX,
                 this.leftPos, this.topPos,          // screen position
                 0, 0,                    // texture u,v
@@ -187,7 +186,7 @@ public class GraveyardScreen extends LegacyContainerScreen<GraveyardScreenHandle
 
 
     private void renderHoverPreview(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
-        var slot = this.hoveredSlot;
+        var slot = hoveredSlot();
         if (slot == null || !slot.hasItem() || !isMouseOverSlotArea(slot, mouseX, mouseY)) {
             lastHoverStack = ItemStack.EMPTY;
             lastTexRef = null;
@@ -274,7 +273,7 @@ public class GraveyardScreen extends LegacyContainerScreen<GraveyardScreenHandle
         m.translate(-texW / 2f, -texH / 2f);
         m.translate(2f, 3f);
 
-        ctx.blit(RenderPipelines.GUI_TEXTURED, ref.id(),
+        ctx.blit(GuiPipeline.TEXTURED, ref.id(),
                 0, 0, 0f, 0f, texW, texH, texW, texH, colorShadow);
 
         m.set(m00, m01, m10, m11, m20, m21);
@@ -286,7 +285,7 @@ public class GraveyardScreen extends LegacyContainerScreen<GraveyardScreenHandle
         m.rotate((float) Math.toRadians(angleDeg));
         m.translate(-texW / 2f, -texH / 2f);
 
-        ctx.blit(RenderPipelines.GUI_TEXTURED, ref.id(),
+        ctx.blit(GuiPipeline.TEXTURED, ref.id(),
                 0, 0, 0f, 0f, texW, texH, texW, texH, colorMain);
 
         // foil shimmer
@@ -300,7 +299,7 @@ public class GraveyardScreen extends LegacyContainerScreen<GraveyardScreenHandle
                 m.rotate((float) Math.toRadians(angleDeg));
                 m.translate(-texW / 2f, -texH / 2f);
 
-                ctx.blit(RenderPipelines.GUI_TEXTURED, ref.id(),
+                ctx.blit(GuiPipeline.TEXTURED, ref.id(),
                         sweep.drawU(), 0, (float) sweep.drawU(), 0f,
                         sweep.clipW(), texH,
                         texW, texH,

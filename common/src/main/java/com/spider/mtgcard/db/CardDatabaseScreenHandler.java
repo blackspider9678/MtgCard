@@ -1,5 +1,6 @@
 package com.spider.mtgcard.db;
 
+import com.spider.mtgcard.util.CompatSlot;
 import com.spider.mtgcard.api.CardDatabaseCards;
 import com.spider.mtgcard.api.TcgGameRegistry;
 import com.spider.mtgcard.item.ModItemTags;
@@ -744,7 +745,7 @@ public class CardDatabaseScreenHandler extends AbstractContainerMenu {
                 int sx = x0 + c * SLOT_SIZE;
                 int sy = y0 + r * SLOT_SIZE;
 
-                this.addSlot(new Slot(this.windowInv, idx, sx, sy) {
+                this.addSlot(new CompatSlot(this.windowInv, idx, sx, sy) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return false;
@@ -788,13 +789,13 @@ public class CardDatabaseScreenHandler extends AbstractContainerMenu {
         for (int r = 0; r < 3; r++) {
             int y = invY0 + r * invRowStep;
             for (int c = 0; c < 9; c++) {
-                this.addSlot(new Slot(playerInv, c + r * 9 + 9, invX + c * 18, y));
+                this.addSlot(new CompatSlot(playerInv, c + r * 9 + 9, invX + c * 18, y));
             }
         }
 
         final int hotbarY = 227;
         for (int c = 0; c < 9; c++) {
-            this.addSlot(new Slot(playerInv, c, invX + c * 18, hotbarY));
+            this.addSlot(new CompatSlot(playerInv, c, invX + c * 18, hotbarY));
         }
 
         if (!deckboxPositions.isEmpty()) {
@@ -819,7 +820,7 @@ public class CardDatabaseScreenHandler extends AbstractContainerMenu {
                     int sx = dx0 + c * 18;
                     int sy = dy0 + r * 18;
 
-                    this.addSlot(new Slot(deckboxView, idx, sx, sy) {
+                    this.addSlot(new CompatSlot(deckboxView, idx, sx, sy) {
                         @Override
                         public boolean mayPlace(ItemStack stack) {
                             return stack.is(ModItemTags.TCG_CARD) && matchesActiveGameFilter(stack);
@@ -836,7 +837,7 @@ public class CardDatabaseScreenHandler extends AbstractContainerMenu {
             int sideX = dx0 + DBX_COLS * 18 + 3;
             int sideY = dy0;
 
-            this.addSlot(new Slot(deckboxView, com.spider.mtgcard.deckbox.DeckboxBlockEntity.FIRST_SIDE_SLOT, sideX, sideY) {
+            this.addSlot(new CompatSlot(deckboxView, com.spider.mtgcard.deckbox.DeckboxBlockEntity.FIRST_SIDE_SLOT, sideX, sideY) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return stack.is(Items.BUNDLE);
@@ -853,7 +854,7 @@ public class CardDatabaseScreenHandler extends AbstractContainerMenu {
                 }
             });
 
-            this.addSlot(new Slot(deckboxView, com.spider.mtgcard.deckbox.DeckboxBlockEntity.SECOND_SIDE_SLOT, sideX, sideY + 18) {
+            this.addSlot(new CompatSlot(deckboxView, com.spider.mtgcard.deckbox.DeckboxBlockEntity.SECOND_SIDE_SLOT, sideX, sideY + 18) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return stack.is(ModItemTags.TCG_CARD) && matchesActiveGameFilter(stack);
@@ -865,7 +866,7 @@ public class CardDatabaseScreenHandler extends AbstractContainerMenu {
                 }
             });
 
-            this.addSlot(new Slot(deckboxView, com.spider.mtgcard.deckbox.DeckboxBlockEntity.THIRD_SIDE_SLOT, sideX, sideY + 36) {
+            this.addSlot(new CompatSlot(deckboxView, com.spider.mtgcard.deckbox.DeckboxBlockEntity.THIRD_SIDE_SLOT, sideX, sideY + 36) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return stack.is(ModItemTags.TCG_CARD) && matchesActiveGameFilter(stack);

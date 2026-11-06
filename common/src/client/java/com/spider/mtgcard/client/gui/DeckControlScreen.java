@@ -16,7 +16,7 @@ import com.spider.mtgcard.deckcontrol.DeckControlPackets;
 import com.spider.mtgcard.deckcontrol.DeckControlScreenHandler;
 import com.spider.mtgcard.util.TcgCardMeta;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -353,7 +353,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         if (modal) closeGameMenu();
 
         for (Button button : baseButtons) {
-            button.visible = !modal;
+            button.setVisible(!modal);
             button.active = !modal;
         }
         if (modal) return;
@@ -462,7 +462,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             overlay = OverlayMode.NONE;
             clearOverlayHoverCache();
         }).bounds(left + PAD + 148, top + PAD + 118, 54, BTN_H).build());
-        btnCascadeCast.visible = false;
+        btnCascadeCast.setVisible(false);
 
         btnCascadeExile = addOverlay(Button.builder(Component.literal("Exile"), b -> {
             ClientPlayNetworking.send(new DeckControlPackets.CascadeResolveC2S(menu.getPos(), false));
@@ -470,13 +470,13 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             overlay = OverlayMode.NONE;
             clearOverlayHoverCache();
         }).bounds(left + PAD + 188, top + PAD + 118, 54, BTN_H).build());
-        btnCascadeExile.visible = false;
+        btnCascadeExile.setVisible(false);
 
         // --- Overlay buttons ---
         btnOverlayPlaceConfirm = addOverlay(Button.builder(Component.literal("Place"), b -> {
             performPlaceSelected();
         }).bounds(left + PAD + 168, top + PAD + 80, 56, BTN_H).build());
-        btnOverlayPlaceConfirm.visible = false;
+        btnOverlayPlaceConfirm.setVisible(false);
 
         btnOverlayConfirm = addOverlay(
                 Button.builder(Component.literal("Confirm"), b -> {
@@ -496,11 +496,11 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
 
                 }).bounds(left + PAD + 168, top + PAD + 118, 76, BTN_H).build()
         );
-        btnOverlayConfirm.visible = false;
+        btnOverlayConfirm.setVisible(false);
 
         btnOverlayDone = addOverlay(Button.builder(Component.literal("Done"), b -> overlay = OverlayMode.NONE)
                 .bounds(left + PAD + 168, top + PAD + 118, 56, BTN_H).build());
-        btnOverlayDone.visible = false;
+        btnOverlayDone.setVisible(false);
 
         overlayCancel = addOverlay(Button.builder(Component.literal("Cancel"), b -> {
             if (overlay == OverlayMode.CASCADE && cascadePendingClient) {
@@ -511,31 +511,31 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             clearOverlayHoverCache();
 
         }).bounds(left + PAD + 168, top + PAD + 104, 56, BTN_H).build());
-        overlayCancel.visible = false;
+        overlayCancel.setVisible(false);
 
         // --- Place overlay extra controls (anchored later in drawPlaceOverlay) ---
         btnPlaceTop = addOverlay(Button.builder(Component.literal("Top"), b -> {
             placeBottom = false;
             placeFromTop = 1;
         }).bounds(left + PAD + 120, top + PAD + 60, 44, BTN_H).build());
-        btnPlaceTop.visible = false;
+        btnPlaceTop.setVisible(false);
 
         btnPlaceBottomMode = addOverlay(Button.builder(Component.literal("Bottom"), b -> {
             placeBottom = true;
         }).bounds(left + PAD + 170, top + PAD + 60, 60, BTN_H).build());
-        btnPlaceBottomMode.visible = false;
+        btnPlaceBottomMode.setVisible(false);
 
         btnPlaceMinus = addOverlay(Button.builder(Component.literal("-"), b -> {
             placeBottom = false;
             placeFromTop = clamp(placeFromTop - 1, 1, 99);
         }).bounds(left + PAD + 120, top + PAD + 86, 20, BTN_H).build());
-        btnPlaceMinus.visible = false;
+        btnPlaceMinus.setVisible(false);
 
         btnPlacePlus = addOverlay(Button.builder(Component.literal("+"), b -> {
             placeBottom = false;
             placeFromTop = clamp(placeFromTop + 1, 1, 99);
         }).bounds(left + PAD + 146, top + PAD + 86, 20, BTN_H).build());
-        btnPlacePlus.visible = false;
+        btnPlacePlus.setVisible(false);
     }
 
     private Button stepperButton(int x, int y, String label, Runnable onClick) {
@@ -557,14 +557,14 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         updateMainButtonStates(modal);
 
         // set overlay vis/active BEFORE super.render
-        if (btnCascadeCast != null)  btnCascadeCast.visible  = (overlay == OverlayMode.CASCADE && cascadeHitIndex >= 0);
-        if (btnCascadeExile != null) btnCascadeExile.visible = (overlay == OverlayMode.CASCADE);
+        if (btnCascadeCast != null)  btnCascadeCast.setVisible((overlay == OverlayMode.CASCADE && cascadeHitIndex >= 0));
+        if (btnCascadeExile != null) btnCascadeExile.setVisible((overlay == OverlayMode.CASCADE));
 
-        if (btnOverlayPlaceConfirm != null) btnOverlayPlaceConfirm.visible = (overlay == OverlayMode.PLACE_CARD);
-        if (btnPlaceTop != null)         btnPlaceTop.visible         = (overlay == OverlayMode.PLACE_CARD);
-        if (btnPlaceBottomMode != null)  btnPlaceBottomMode.visible  = (overlay == OverlayMode.PLACE_CARD);
-        if (btnPlaceMinus != null)       btnPlaceMinus.visible       = (overlay == OverlayMode.PLACE_CARD);
-        if (btnPlacePlus != null)        btnPlacePlus.visible        = (overlay == OverlayMode.PLACE_CARD);
+        if (btnOverlayPlaceConfirm != null) btnOverlayPlaceConfirm.setVisible((overlay == OverlayMode.PLACE_CARD));
+        if (btnPlaceTop != null)         btnPlaceTop.setVisible((overlay == OverlayMode.PLACE_CARD));
+        if (btnPlaceBottomMode != null)  btnPlaceBottomMode.setVisible((overlay == OverlayMode.PLACE_CARD));
+        if (btnPlaceMinus != null)       btnPlaceMinus.setVisible((overlay == OverlayMode.PLACE_CARD));
+        if (btnPlacePlus != null)        btnPlacePlus.setVisible((overlay == OverlayMode.PLACE_CARD));
 
         // active states (only meaningful in place overlay)
         if (overlay == OverlayMode.PLACE_CARD) {
@@ -575,10 +575,10 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             if (btnPlaceMinus != null)      btnPlaceMinus.active = !placeBottom && placeFromTop > 1;
             if (btnPlacePlus != null)       btnPlacePlus.active = !placeBottom && placeFromTop < 99;
         }
-        if (btnOverlayConfirm != null)      btnOverlayConfirm.visible      = (overlay == OverlayMode.SCRY || overlay == OverlayMode.SURVEIL);
-        if (btnOverlayDone != null)         btnOverlayDone.visible         = (overlay == OverlayMode.REVEAL_N);
+        if (btnOverlayConfirm != null)      btnOverlayConfirm.setVisible((overlay == OverlayMode.SCRY || overlay == OverlayMode.SURVEIL));
+        if (btnOverlayDone != null)         btnOverlayDone.setVisible((overlay == OverlayMode.REVEAL_N));
 
-        if (overlayCancel != null)          overlayCancel.visible = modal;
+        if (overlayCancel != null)          overlayCancel.setVisible(modal);
 
         // let minecraft draw the base screen + widgets
         super.render(ctx, mouseX, mouseY, delta);
@@ -588,33 +588,33 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             drawOverlay(ctx, mouseX, mouseY);
 
             // redraw overlay buttons on TOP of overlay so they are visible
-            if (overlayCancel != null && overlayCancel.visible)
-            overlayCancel.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
+            if (overlayCancel != null && overlayCancel.isVisible())
+            overlayCancel.extractRenderState(ctx.unwrap());
 
             if (overlay == OverlayMode.CASCADE) {
-                if (btnCascadeCast != null && btnCascadeCast.visible)
-            btnCascadeCast.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
-                if (btnCascadeExile != null && btnCascadeExile.visible)
-            btnCascadeExile.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
+                if (btnCascadeCast != null && btnCascadeCast.isVisible())
+            btnCascadeCast.extractRenderState(ctx.unwrap());
+                if (btnCascadeExile != null && btnCascadeExile.isVisible())
+            btnCascadeExile.extractRenderState(ctx.unwrap());
             }
 
             if (overlay == OverlayMode.PLACE_CARD) {
-                if (btnPlaceTop != null && btnPlaceTop.visible)
-            btnPlaceTop.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
-                if (btnPlaceBottomMode != null && btnPlaceBottomMode.visible)
-            btnPlaceBottomMode.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
-                if (btnPlaceMinus != null && btnPlaceMinus.visible)
-            btnPlaceMinus.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
-                if (btnPlacePlus != null && btnPlacePlus.visible)
-            btnPlacePlus.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
+                if (btnPlaceTop != null && btnPlaceTop.isVisible())
+            btnPlaceTop.extractRenderState(ctx.unwrap());
+                if (btnPlaceBottomMode != null && btnPlaceBottomMode.isVisible())
+            btnPlaceBottomMode.extractRenderState(ctx.unwrap());
+                if (btnPlaceMinus != null && btnPlaceMinus.isVisible())
+            btnPlaceMinus.extractRenderState(ctx.unwrap());
+                if (btnPlacePlus != null && btnPlacePlus.isVisible())
+            btnPlacePlus.extractRenderState(ctx.unwrap());
             }
 
-            if (btnOverlayPlaceConfirm != null && btnOverlayPlaceConfirm.visible)
-            btnOverlayPlaceConfirm.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
-            if (btnOverlayConfirm != null && btnOverlayConfirm.visible)
-            btnOverlayConfirm.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
-            if (btnOverlayDone != null && btnOverlayDone.visible)
-            btnOverlayDone.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
+            if (btnOverlayPlaceConfirm != null && btnOverlayPlaceConfirm.isVisible())
+            btnOverlayPlaceConfirm.extractRenderState(ctx.unwrap());
+            if (btnOverlayConfirm != null && btnOverlayConfirm.isVisible())
+            btnOverlayConfirm.extractRenderState(ctx.unwrap());
+            if (btnOverlayDone != null && btnOverlayDone.isVisible())
+            btnOverlayDone.extractRenderState(ctx.unwrap());
 
         } else {
             // Draw the "x#" counts on the main screen (text only)
@@ -788,19 +788,19 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
                 overlayCancel.setX(pairX);
                 overlayCancel.setY(btnY - (BTN_H + 4));
                 overlayCancel.setWidth(btnW * 2 + btnGap);
-                overlayCancel.visible = true;
+                overlayCancel.setVisible(true);
             }
             if (btnCascadeCast != null) {
                 btnCascadeCast.setX(pairX);
                 btnCascadeCast.setY(btnY);
                 btnCascadeCast.setWidth(btnW);
-                btnCascadeCast.visible = (cascadeHitIndex >= 0);
+                btnCascadeCast.setVisible((cascadeHitIndex >= 0));
             }
             if (btnCascadeExile != null) {
                 btnCascadeExile.setX(pairX + btnW + btnGap);
                 btnCascadeExile.setY(btnY);
                 btnCascadeExile.setWidth(btnW);
-                btnCascadeExile.visible = true;
+                btnCascadeExile.setVisible(true);
             }
 
             // Chosen hit info
@@ -884,7 +884,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         }
 
         // 1) slot hover
-        Slot slot = this.hoveredSlot;
+        Slot slot = hoveredSlot();
         if (slot != null && slot.hasItem() && isMouseOverSlotArea(slot, mouseX, mouseY)) {
             ItemStack st = slot.getItem();
             if (st.is(com.spider.mtgcard.item.ModItemTags.TCG_CARD)) return st;
@@ -1041,7 +1041,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             btnOverlayConfirm.setX(ox + 10);
             btnOverlayConfirm.setY(btnY);
             btnOverlayConfirm.setWidth(btnW);
-            btnOverlayConfirm.visible = true;
+            btnOverlayConfirm.setVisible(true);
             btnOverlayConfirm.active = true;
         }
 
@@ -1049,7 +1049,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             overlayCancel.setX(ox + ow - 10 - btnW);
             overlayCancel.setY(btnY);
             overlayCancel.setWidth(btnW);
-            overlayCancel.visible = true;
+            overlayCancel.setVisible(true);
             overlayCancel.active = true;
         }
     }
@@ -1104,7 +1104,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             btnPlaceTop.setX(cx);
             btnPlaceTop.setY(row1Y);
             btnPlaceTop.setWidth(halfW);
-            btnPlaceTop.visible = true;
+            btnPlaceTop.setVisible(true);
             btnPlaceTop.active = true;
         }
 
@@ -1112,7 +1112,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             btnPlaceBottomMode.setX(cx + halfW + gap);
             btnPlaceBottomMode.setY(row1Y);
             btnPlaceBottomMode.setWidth(halfW);
-            btnPlaceBottomMode.visible = true;
+            btnPlaceBottomMode.setVisible(true);
             btnPlaceBottomMode.active = true;
         }
 
@@ -1123,7 +1123,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             btnPlaceMinus.setX(minusX);
             btnPlaceMinus.setY(row2Y);
             btnPlaceMinus.setWidth(stepW);
-            btnPlaceMinus.visible = true;
+            btnPlaceMinus.setVisible(true);
             btnPlaceMinus.active = !placeBottom && placeFromTop > 1;
         }
 
@@ -1131,7 +1131,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             btnPlacePlus.setX(plusX);
             btnPlacePlus.setY(row2Y);
             btnPlacePlus.setWidth(stepW);
-            btnPlacePlus.visible = true;
+            btnPlacePlus.setVisible(true);
             btnPlacePlus.active = !placeBottom && placeFromTop < 99;
         }
 
@@ -1156,7 +1156,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             overlayCancel.setX(cx);
             overlayCancel.setY(rowBtnY);
             overlayCancel.setWidth(halfW);
-            overlayCancel.visible = true;
+            overlayCancel.setVisible(true);
             overlayCancel.active = true;
         }
 
@@ -1164,7 +1164,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             btnOverlayPlaceConfirm.setX(cx + halfW + gap);
             btnOverlayPlaceConfirm.setY(rowBtnY);
             btnOverlayPlaceConfirm.setWidth(halfW);
-            btnOverlayPlaceConfirm.visible = true;
+            btnOverlayPlaceConfirm.setVisible(true);
             btnOverlayPlaceConfirm.active = canUseSelectedCard();
         }
     }
@@ -1178,7 +1178,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             return true;
         }
 
-        Slot slot = this.hoveredSlot;
+        Slot slot = hoveredSlot();
         if (slot != null && slot.hasItem()
                 && menu.isPlayerInventorySlot(slot)
                 && isMouseOverSlotArea(slot, mx, my)
@@ -1211,7 +1211,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
     private boolean handleGameMenuClick(MouseButtonEvent click, boolean doubled, int mx, int my) {
         for (int i = gameMenuButtons.size() - 1; i >= 0; i--) {
             Button button = gameMenuButtons.get(i);
-            if (button.visible && button.mouseClicked(click, doubled)) {
+            if (button.isVisible() && button.mouseClicked(click, doubled)) {
                 return true;
             }
         }
@@ -1292,7 +1292,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         hoveredPlayerCard = ItemStack.EMPTY;
         hoveredPlayerInvIndex = -1;
 
-        Slot slot = this.hoveredSlot;
+        Slot slot = hoveredSlot();
         if (slot == null || !slot.hasItem()) return;
 
         if (!menu.isPlayerInventorySlot(slot)) return;
@@ -1436,7 +1436,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         int dy = y + (h - drawH) / 2;
 
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 ref.id(),
                 dx, dy,
                 0f, 0f,
@@ -1475,7 +1475,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         int dy = y + (h - drawH) / 2;
 
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 CARD_BACK_TEX,
                 dx, dy,
                 0f, 0f,
@@ -1508,8 +1508,8 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
 
     private void renderGameMenu(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
         for (Button button : gameMenuButtons) {
-            if (button.visible) {
-                button.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
+            if (button.isVisible()) {
+                button.extractRenderState(ctx.unwrap());
             }
         }
     }
@@ -1923,7 +1923,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         m.translate(2f, 3f);
 
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 ref.id(),
                 0, 0,
                 0f, 0f,
@@ -1942,7 +1942,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         m.translate(-texW / 2f, -texH / 2f);
 
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 ref.id(),
                 0, 0,
                 0f, 0f,
@@ -1956,7 +1956,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             var sweep = com.spider.mtgcard.client.render.CardFoilUtil.computeSweep(now, texW);
             if (sweep != null) {
                 ctx.blit(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         ref.id(),
                         sweep.drawU(), 0,
                         (float) sweep.drawU(), 0f,
@@ -2057,14 +2057,14 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             btnOverlayDone.setX(doneX);
             btnOverlayDone.setY(btnY);
             btnOverlayDone.setWidth(btnW);
-            btnOverlayDone.visible = true;
+            btnOverlayDone.setVisible(true);
             btnOverlayDone.active = true;
         }
         if (overlayCancel != null) {
             overlayCancel.setX(cancelX);
             overlayCancel.setY(btnY);
             overlayCancel.setWidth(btnW);
-            overlayCancel.visible = true;
+            overlayCancel.setVisible(true);
             overlayCancel.active = true;
         }
     }

@@ -23,8 +23,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -63,13 +63,13 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
 
         // --- Thumbnail texture ---
         public Identifier thumbId;
-        public DynamicTexture thumbTex;
+        public TextureResources thumbTex;
         public int thumbW;
         public int thumbH;
 
         // --- Hover preview texture (lazy) ---
         public Identifier previewId;
-        public DynamicTexture previewTex;
+        public TextureResources previewTex;
 
         // runtime linking info
         public Link link = new Link();
@@ -964,7 +964,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
     private void buildLargePreviewWidgets() {
         int width = previewPanelWidth();
         largePreviewFlipBtn = Button.builder(Component.literal("Flip Card"), b -> flipLargePreviewSelection()).bounds(18, GRID_TOP + 18, Math.max(1, width - 16), 18).build();
-        largePreviewFlipBtn.visible = width > 0;
+        largePreviewFlipBtn.setVisible(width > 0);
         largePreviewFlipBtn.active = false;
         addRenderableWidget(largePreviewFlipBtn);
     }
@@ -1025,7 +1025,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
         int x = 10 + (width - drawW) / 2;
         int y = GRID_TOP + 44 + (availableHeight - drawH) / 2;
         if (imageEntry.previewId != null && !imageEntry.previewBuilding && imageEntry.previewWantsBack == backImage) {
-            ctx.blit(RenderPipelines.GUI_TEXTURED, imageEntry.previewId, x, y, 0f, 0f, drawW, drawH, PREVIEW_TEX_W, PREVIEW_TEX_H, PREVIEW_TEX_W, PREVIEW_TEX_H);
+            ctx.blit(GuiPipeline.TEXTURED, imageEntry.previewId, x, y, 0f, 0f, drawW, drawH, PREVIEW_TEX_W, PREVIEW_TEX_H, PREVIEW_TEX_W, PREVIEW_TEX_H);
         } else {
             ctx.drawString(this.font, "Loading...", 18, y + drawH / 2, 0xFFAAAAAA, false);
         }
@@ -1101,9 +1101,9 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
         if (selected >= 0 && selected < entries.size()) {
             show = entries.get(selected).meta.doubleFaced;
         }
-        if (linkFrontBtn != null) linkFrontBtn.visible = show;
-        if (linkBackBtn  != null) linkBackBtn.visible  = show;
-        if (clearLinkBtn != null) clearLinkBtn.visible = show;
+        if (linkFrontBtn != null) linkFrontBtn.setVisible(show);
+        if (linkBackBtn  != null) linkBackBtn.setVisible(show);
+        if (clearLinkBtn != null) clearLinkBtn.setVisible(show);
     }
 
     @Override
@@ -1186,7 +1186,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                     int texH = (e.thumbH > 0 ? e.thumbH : imgH);
 
                     ctx.blit(
-                            RenderPipelines.GUI_TEXTURED,
+                            GuiPipeline.TEXTURED,
                             e.thumbId,
                             x+2, y+2,
                             0f, 0f,
@@ -1948,7 +1948,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
         if (e.thumbId != null) tm.release(e.thumbId);
         if (e.thumbTex != null) e.thumbTex.close();
 
-        var tex = new DynamicTexture(() -> "mtgcard/thumb", thumb);
+        var tex = com.spider.mtgcard.client.compat.DynamicTextures.upload(() -> "mtgcard/thumb", thumb);
         var id  = Identifier.fromNamespaceAndPath("mtgcard", "thumb/" + UUID.randomUUID());
         tm.register(id, tex);
 
@@ -2086,7 +2086,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                                 if (e.previewId != null) tm.release(e.previewId);
                                 if (e.previewTex != null) e.previewTex.close();
 
-                                var tex = new DynamicTexture(() -> "mtgcard/preview", ni);
+                                var tex = com.spider.mtgcard.client.compat.DynamicTextures.upload(() -> "mtgcard/preview", ni);
                                 var id  = Identifier.fromNamespaceAndPath("mtgcard", "preview/" + UUID.randomUUID());
                                 tm.register(id, tex);
 
@@ -2138,7 +2138,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
         ctx.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF000000);
 
         // Draw preview
-        ctx.blit(RenderPipelines.GUI_TEXTURED, e.previewId, x, y, 0f, 0f, w, h, PREVIEW_TEX_W, PREVIEW_TEX_H);
+        ctx.blit(GuiPipeline.TEXTURED, e.previewId, x, y, 0f, 0f, w, h, PREVIEW_TEX_W, PREVIEW_TEX_H);
 
         // Small label (name)
         String label = (e.meta.name == null || e.meta.name.isEmpty()) ? e.fileName : e.meta.name;
@@ -3267,7 +3267,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
             super(x, y, w, h, message);
             this.lineHeight = Math.max(9, font.lineHeight);
             this.active = true;
-            this.visible = true;
+            this.setVisible(true);
         }
 
         // ---------- API ----------

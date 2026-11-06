@@ -11,8 +11,8 @@ public abstract class LegacyWidget extends AbstractWidget {
     }
 
     @Override
-    protected final void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        renderWidget(new GuiGraphics(graphics), mouseX, mouseY, delta);
+    protected final void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        renderWidget(new GuiGraphics(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
     }
 
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {

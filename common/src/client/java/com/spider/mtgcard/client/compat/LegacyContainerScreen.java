@@ -16,35 +16,79 @@ public abstract class LegacyContainerScreen<T extends AbstractContainerMenu> ext
     }
 
     @Override
-    public final void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        render(new GuiGraphics(graphics), mouseX, mouseY, delta);
+    public final void extractRenderState(GuiGraphicsExtractor graphics) {
+        if (slotOriginX != leftPos || slotOriginY != topPos) updateSlotWidgets();
+        render(new GuiGraphics(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
     }
 
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         GuiGraphicsExtractor extractor = graphics.unwrap();
         renderBg(graphics, delta, mouseX, mouseY);
-        super.extractContents(extractor, mouseX, mouseY, delta);
-        super.extractCarriedItem(extractor, mouseX, mouseY);
+        super.extractContents(extractor);
+        super.extractCarriedItem(extractor);
     }
 
     protected void renderBg(GuiGraphics graphics, float delta, int mouseX, int mouseY) {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        renderLabels(new GuiGraphics(graphics), mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        renderLabels(new GuiGraphics(graphics), graphics.mouseX(), graphics.mouseY());
     }
 
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics.unwrap(), mouseX, mouseY);
+        super.extractLabels(graphics.unwrap());
     }
 
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
-        super.extractTooltip(graphics.unwrap(), mouseX, mouseY);
+        // Slot widgets schedule their own tooltips in 26.4.
     }
 
     protected void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.extractBackground(graphics.unwrap(), mouseX, mouseY, delta);
+        super.extractBackground(graphics.unwrap());
+    }
+
+    private Runnable vanillaSlotRender;
+    private int slotOriginX = Integer.MIN_VALUE;
+    private int slotOriginY = Integer.MIN_VALUE;
+
+    protected net.minecraft.world.inventory.Slot hoveredSlot() {
+        var widget = getHoveredSlot();
+        return widget == null ? null : widget.slot();
+    }
+
+    @Override
+    protected void updateSlotWidgets() {
+        slotOriginX = leftPos;
+        slotOriginY = topPos;
+        java.util.List<net.minecraft.client.gui.components.inventory.SlotWidget> widgets = new java.util.ArrayList<>();
+        for (var slot : menu.slots) {
+            widgets.add(new net.minecraft.client.gui.components.inventory.SlotWidget(slot, minecraft, imageWidth, leftPos, topPos) {
+                @Override
+                protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+                    vanillaSlotRender = () -> super.extractWidgetRenderState(graphics);
+                    graphics.pose().pushMatrix();
+                    graphics.pose().translate(leftPos, topPos);
+                    try {
+                        LegacyContainerScreen.this.extractSlot(graphics, slot(), graphics.mouseX(), graphics.mouseY());
+                    } finally {
+                        graphics.pose().popMatrix();
+                        vanillaSlotRender = null;
+                    }
+                }
+            });
+        }
+        setSlotWidgets(widgets);
+    }
+
+    protected void extractSlot(GuiGraphicsExtractor graphics, net.minecraft.world.inventory.Slot slot, int mouseX, int mouseY) {
+        // Vanilla widgets use screen coordinates; custom card art uses menu coordinates.
+        graphics.pose().translate(-leftPos, -topPos);
+        try {
+            vanillaSlotRender.run();
+        } finally {
+            graphics.pose().translate(leftPos, topPos);
+        }
     }
 
     protected final boolean applyDefaultGuiScale() {

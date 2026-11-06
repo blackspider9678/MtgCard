@@ -86,7 +86,7 @@ public class DeckControlBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     @Override
     public FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.defaultFluidState() : super.getFluidState(state);
     }
 
     private static VoxelShape rotateX90(VoxelShape shape) {

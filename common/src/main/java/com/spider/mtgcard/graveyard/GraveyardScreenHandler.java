@@ -1,6 +1,7 @@
 // com/spider/mtgcard/graveyard/GraveyardScreenHandler.java
 package com.spider.mtgcard.graveyard;
 
+import com.spider.mtgcard.util.CompatSlot;
 import com.spider.mtgcard.item.ModItemTags;
 import com.spider.mtgcard.registry.ModBlocks;
 import com.spider.mtgcard.screen.ModScreenHandlers;
@@ -103,7 +104,7 @@ public class GraveyardScreenHandler extends AbstractContainerMenu {
                 int idx = col + row * 9 + 9;
                 int x = PLAYER_INV_X + col * 18;
                 int y = PLAYER_INV_Y + row * 18;
-                this.addSlot(new Slot(playerInv, idx, x, y));
+                this.addSlot(new CompatSlot(playerInv, idx, x, y));
             }
         }
 
@@ -111,7 +112,7 @@ public class GraveyardScreenHandler extends AbstractContainerMenu {
         int hotbarY = PLAYER_INV_Y + 58; // (3*18)+4
         for (int col = 0; col < 9; col++) {
             int x = PLAYER_INV_X + col * 18;
-            this.addSlot(new Slot(playerInv, col, x, hotbarY));
+            this.addSlot(new CompatSlot(playerInv, col, x, hotbarY));
         }
     }
 
@@ -190,7 +191,7 @@ public class GraveyardScreenHandler extends AbstractContainerMenu {
     }
 
     /** Only allow your card item in these grids (prevents junk filling grave/exile). */
-    private static final class CardOnlySlot extends Slot {
+    private static final class CardOnlySlot extends CompatSlot {
         public CardOnlySlot(Container inv, int index, int x, int y) {
             super(inv, index, x, y);
         }

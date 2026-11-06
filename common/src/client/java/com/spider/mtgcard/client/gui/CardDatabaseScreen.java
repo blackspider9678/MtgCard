@@ -11,7 +11,7 @@ import com.spider.mtgcard.db.CardDatabaseScreenHandler;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -611,7 +611,7 @@ public class CardDatabaseScreen extends LegacyContainerScreen<CardDatabaseScreen
     private void renderHoverPreview(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
 
         // Which slot are we hovering?
-        var slot = this.hoveredSlot;
+        var slot = hoveredSlot();
         if (slot == null || !slot.hasItem() || !isMouseOverSlotArea(slot, mouseX, mouseY)) {
             lastHoverStack = ItemStack.EMPTY;
             lastTexRef = null;
@@ -709,7 +709,7 @@ public class CardDatabaseScreen extends LegacyContainerScreen<CardDatabaseScreen
         m.translate(2f, 3f);
 
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 ref.id(),
                 0, 0, 0f, 0f,
                 texW, texH, texW, texH,
@@ -725,7 +725,7 @@ public class CardDatabaseScreen extends LegacyContainerScreen<CardDatabaseScreen
         m.translate(-texW / 2f, -texH / 2f);
 
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 ref.id(),
                 0, 0, 0f, 0f,
                 texW, texH, texW, texH,
@@ -745,7 +745,7 @@ public class CardDatabaseScreen extends LegacyContainerScreen<CardDatabaseScreen
                 m.translate(-texW / 2f, -texH / 2f);
 
                 ctx.blit(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         ref.id(),
                         sweep.drawU(), 0,
                         (float) sweep.drawU(), 0f,
@@ -766,7 +766,7 @@ public class CardDatabaseScreen extends LegacyContainerScreen<CardDatabaseScreen
 
         // LEFT: card database texture (512 atlas)
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 DB_BG,
                 this.leftPos, this.topPos,
                 0, 0,
@@ -799,7 +799,7 @@ public class CardDatabaseScreen extends LegacyContainerScreen<CardDatabaseScreen
             int panelLeft = this.leftPos + DB_W + GAP_W;
 
             ctx.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     DBX_BG,
                     panelLeft, this.topPos,
                     0, 0,
@@ -843,8 +843,7 @@ public class CardDatabaseScreen extends LegacyContainerScreen<CardDatabaseScreen
     }
 
     private boolean isQuickCraftingSlot(Slot slot) {
-        return this.isQuickCrafting
-                && this.quickCraftSlots.contains(slot)
+        return this.quickCraftSlots.stream().anyMatch(widget -> widget.slot() == slot)
                 && !this.menu.getCarried().isEmpty();
     }
 

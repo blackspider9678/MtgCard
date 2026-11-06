@@ -63,7 +63,7 @@ public class DisplayBlockEntityRenderer implements BlockEntityRenderer<DisplayBl
     private static final float Z_NAME_TEXT = LAYER_DEPTH * 9;
 
     private final Map<String, Identifier> recolorIdCache = new HashMap<>();
-    private final Map<String, net.minecraft.client.renderer.texture.AbstractTexture> recolorTexCache = new HashMap<>();
+    private final Map<String, net.minecraft.client.renderer.texture.TextureResources> recolorTexCache = new HashMap<>();
 
 
     public static final class State extends BlockEntityRenderState {
@@ -853,7 +853,7 @@ public class DisplayBlockEntityRenderer implements BlockEntityRenderer<DisplayBl
                 }
             }
 
-            var tex = new net.minecraft.client.renderer.texture.DynamicTexture(
+            var tex = com.spider.mtgcard.client.compat.DynamicTextures.upload(
                     () -> "mtgcard_dyn_icon",
                     img
             );

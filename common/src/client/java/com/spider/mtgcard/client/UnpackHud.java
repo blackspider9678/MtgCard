@@ -51,8 +51,8 @@ public final class UnpackHud implements HudElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker tickCounter) {
-        onHudRender(new GuiGraphics(graphics), tickCounter);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        onHudRender(new GuiGraphics(graphics), graphics.deltaTracker());
     }
 
     public void onHudRender(GuiGraphics ctx, DeltaTracker tickCounter) {

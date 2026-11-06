@@ -15,7 +15,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -330,7 +330,7 @@ public class CardLargeViewScreen extends LegacyScreen implements GuiCardFaceFlip
         // regionW/regionH = tw/th (sample the whole image)
         // texW/texH = tw/th (actual texture size)
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 tex,
                 dx, dy,
                 0, 0,
@@ -1561,7 +1561,7 @@ public class CardLargeViewScreen extends LegacyScreen implements GuiCardFaceFlip
         m.translate(-cx, -cy);
 
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texRef.id(),
                 x, y,
                 0f, 0f,

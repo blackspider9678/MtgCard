@@ -14,7 +14,7 @@ import net.minecraft.client.gui.components.Button;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -319,7 +319,7 @@ public class AttachedCardsScreen extends LegacyScreen implements GuiCardFaceFlip
         }
 
         Identifier tex = hidden ? CARD_BACK_TEX : ref.id();
-        ctx.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 0f, 0f, drawW, drawH, drawW, drawH);
+        ctx.blit(GuiPipeline.TEXTURED, tex, x, y, 0f, 0f, drawW, drawH, drawW, drawH);
 
         if (com.spider.mtgcard.client.render.CardFoilUtil.isFoil(selected)) {
             var sweep = com.spider.mtgcard.client.render.CardFoilUtil.computeSweep(System.currentTimeMillis(), drawW);

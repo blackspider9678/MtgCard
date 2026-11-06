@@ -8,7 +8,7 @@ import com.spider.mtgcard.life.LifeFormat;
 import com.spider.mtgcard.life.LifePointPackets;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -322,11 +322,11 @@ public final class LifePointScreen extends LegacyScreen {
                 }
             }
 
-            var tex = new net.minecraft.client.renderer.texture.DynamicTexture(
+            var tex = com.spider.mtgcard.client.compat.DynamicTextures.upload(
                     () -> "mtgcard_icon_" + Integer.toHexString(k.hashCode()),
                     img
             );
-            // img is owned by texture now
+            // The upload helper releases the native image after uploading.
 
             var tm = Minecraft.getInstance().getTextureManager();
 
@@ -1914,7 +1914,7 @@ public final class LifePointScreen extends LegacyScreen {
         int dy = y + (h - dh) / 2;
 
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 tex,
                 dx, dy,
                 0f, 0f,
@@ -2640,7 +2640,7 @@ public final class LifePointScreen extends LegacyScreen {
             editPlayerHexField.setWidth(innerW);
 
             boolean inView = (y + 18) > vp.y && y < (vp.y + vp.h);
-            editPlayerHexField.visible = inView;
+            editPlayerHexField.setVisible(inView);
 
             // optional: drop focus if scrolled away
             if (!inView && this.getFocused() == editPlayerHexField) this.setFocused(null);
@@ -2675,7 +2675,7 @@ public final class LifePointScreen extends LegacyScreen {
             editLifeHexField.setWidth(innerW);
 
             boolean inView = (y + 18) > vp.y && y < (vp.y + vp.h);
-            editLifeHexField.visible = inView;
+            editLifeHexField.setVisible(inView);
 
             if (!inView && this.getFocused() == editLifeHexField) this.setFocused(null);
         }
@@ -2758,7 +2758,7 @@ public final class LifePointScreen extends LegacyScreen {
             editIconHexField.setWidth(innerW);
 
             boolean inView = (y + 18) > vp.y && y < (vp.y + vp.h);
-            editIconHexField.visible = inView;
+            editIconHexField.setVisible(inView);
             if (!inView && this.getFocused() == editIconHexField) this.setFocused(null);
         }
         y += 18 + 10;
@@ -3320,9 +3320,9 @@ public final class LifePointScreen extends LegacyScreen {
         }
 
         if (tab != Tab.EDIT) {
-            if (editPlayerHexField != null) editPlayerHexField.visible = false;
-            if (editLifeHexField != null) editLifeHexField.visible = false;
-            if (editIconHexField != null) editIconHexField.visible = false;
+            if (editPlayerHexField != null) editPlayerHexField.setVisible(false);
+            if (editLifeHexField != null) editLifeHexField.setVisible(false);
+            if (editIconHexField != null) editIconHexField.setVisible(false);
         }
 
         // IMPORTANT: widgets (buttons) drawn LAST so theyâ€™re on top

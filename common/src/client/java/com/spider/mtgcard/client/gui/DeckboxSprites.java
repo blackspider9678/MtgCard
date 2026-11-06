@@ -1,6 +1,6 @@
 package com.spider.mtgcard.client.gui;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import net.minecraft.resources.Identifier;
 
@@ -50,7 +50,7 @@ public final class DeckboxSprites {
         for (Pip pip : p) {
             // NOTE: pipeline first, u/v are floats
             ctx.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     ATLAS,
                     dx, y,
                     (float) pip.u, (float) pip.v,

@@ -17,7 +17,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -417,7 +417,7 @@ public class DiceCustomizerScreen extends LegacyContainerScreen<DiceCustomizerSc
         DiceAppearance appearance = buildPreviewAppearance();
         DiceTextureCache.TextureRef ref = DiceTextureCache.getTexture(currentDiceType().sides(), appearance);
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 ref.id(),
                 x,
                 y,
@@ -466,7 +466,7 @@ public class DiceCustomizerScreen extends LegacyContainerScreen<DiceCustomizerSc
                 int texW = Math.max(1, Math.round((drawEnd - drawStart) * ref.width() / (float) PREVIEW_SIZE));
                 int color = band == 0 ? 0x72B64CFF : 0x56FFFFFF;
                 ctx.blit(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         ref.id(),
                         drawStart,
                         drawY,

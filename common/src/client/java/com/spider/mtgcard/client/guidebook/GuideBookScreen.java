@@ -3,7 +3,7 @@ import com.spider.mtgcard.Mtgcard;
 import com.spider.mtgcard.client.compat.LegacyScreen;
 import com.spider.mtgcard.client.gui.MtgGuiChrome;
 import com.spider.mtgcard.guidebook.*;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -181,7 +181,7 @@ public final class GuideBookScreen extends LegacyScreen {
 
         // Search label + widget
         ctx.drawString(font, Component.translatable("guide.mtgcard.search"), sidebarX + padding, sidebarY + padding + 20, 0xFFB0B0B0);
-        search.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
+        search.extractRenderState(ctx.unwrap());
 
         // Category tabs (simple text buttons)
         for (GuideCategory cat : TAB_ORDER) {
@@ -235,7 +235,7 @@ public final class GuideBookScreen extends LegacyScreen {
             } else {
                 Identifier tex = ch.textureIcon();
                 if (tex == null) tex = DEFAULT_ICON;
-                ctx.blit(RenderPipelines.GUI_TEXTURED, tex, iconX, iconY, 0f, 0f, 16, 16, 16, 16);
+                ctx.blit(GuiPipeline.TEXTURED, tex, iconX, iconY, 0f, 0f, 16, 16, 16, 16);
 
             }
 
@@ -277,7 +277,7 @@ public final class GuideBookScreen extends LegacyScreen {
         } else {
             Identifier tex = selectedChapter.textureIcon();
             if (tex == null) tex = DEFAULT_ICON;
-            ctx.blit(RenderPipelines.GUI_TEXTURED, tex, iconX, iconY, 0f, 0f, 32, 32, 32, 32);
+            ctx.blit(GuiPipeline.TEXTURED, tex, iconX, iconY, 0f, 0f, 32, 32, 32, 32);
         }
 
         Component title = Component.translatable(selectedChapter.titleKey());

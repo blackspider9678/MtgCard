@@ -12,7 +12,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -40,8 +40,8 @@ public final class CardPeekHud implements HudElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker tickCounter) {
-        onHudRender(new GuiGraphics(graphics), tickCounter);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        onHudRender(new GuiGraphics(graphics), graphics.deltaTracker());
     }
 
     public void onHudRender(GuiGraphics ctx, DeltaTracker tickCounter) {
@@ -137,7 +137,7 @@ public final class CardPeekHud implements HudElement {
         float y = sh - PREVIEW_H - PAD - HOTBAR_LIFT;
 
         // Fade with slide
-        float alpha = Mth.clamp(eased, 0f, 1f);
+        float alpha = Math.clamp(eased, 0f, 1f);
 
         drawBackdrop(ctx, (int) x, (int) y, PREVIEW_W, PREVIEW_H, alpha);
 
@@ -157,7 +157,7 @@ public final class CardPeekHud implements HudElement {
         setCtxShaderColor(ctx, 1f, 1f, 1f, alpha);
 
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texRef.id(),
                 dx, dy,
                 0f, 0f,
@@ -202,13 +202,13 @@ public final class CardPeekHud implements HudElement {
     }
 
     private static void drawBackdrop(GuiGraphics ctx, int x, int y, int w, int h, float alpha) {
-        int a = (int) (Mth.clamp(alpha, 0f, 1f) * 140f);
+        int a = (int) (Math.clamp(alpha, 0f, 1f) * 140f);
         int bg = (a << 24);
         ctx.fill(x - 2, y - 2, x + w + 2, y + h + 2, bg);
     }
 
     private static float smoothstep(float v) {
-        v = Mth.clamp(v, 0f, 1f);
+        v = Math.clamp(v, 0f, 1f);
         return v * v * (3f - 2f * v);
     }
 

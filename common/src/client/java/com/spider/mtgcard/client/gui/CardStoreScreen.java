@@ -13,7 +13,7 @@ import com.spider.mtgcard.client.input.GuiCardFaceFlipper;
 import com.spider.mtgcard.client.java.CardArtManager;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -735,7 +735,7 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
                 m.scale(sx, sy);
 
                 ctx.blit(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         tex.id(),
                         0, 0,
                         0f, 0f,
@@ -860,6 +860,7 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
         // Clear & rebuild widgets
         closeGameMenu();
         this.clearWidgets();
+        updateSlotWidgets();
         gameBtn = null;
 
         // Tabs
@@ -1125,27 +1126,27 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
         boolean cartTab = (tab == Tab.CART);
 
         if (sortBtn != null) {
-            sortBtn.visible = true;
+            sortBtn.setVisible(true);
             sortBtn.setMessage(sortButtonText());
         }
         if (flipPreviewBtn != null) {
-            flipPreviewBtn.visible = true;
+            flipPreviewBtn.setVisible(true);
             flipPreviewBtn.active = GuiCardFaceFlipper.isDoubleFaced(preview);
         }
         if (!store) closeGameMenu();
 
         if (searchField != null) searchField.setVisible(store);
         if (gameBtn != null) {
-            gameBtn.visible = store && CardStoreProviderRegistry.hasMultipleProviders();
+            gameBtn.setVisible(store && CardStoreProviderRegistry.hasMultipleProviders());
             gameBtn.setMessage(Component.literal(gameButtonText(selectedGame)));
         }
 
-        if (addToCartBtn != null) addToCartBtn.visible = store;
-        if (prevPageBtn != null) prevPageBtn.visible = store;
-        if (nextPageBtn != null) nextPageBtn.visible = store;
+        if (addToCartBtn != null) addToCartBtn.setVisible(store);
+        if (prevPageBtn != null) prevPageBtn.setVisible(store);
+        if (nextPageBtn != null) nextPageBtn.setVisible(store);
 
-        if (buyCartBtn != null) buyCartBtn.visible = cartTab;
-        if (clearCartBtn != null) clearCartBtn.visible = cartTab;
+        if (buyCartBtn != null) buyCartBtn.setVisible(cartTab);
+        if (clearCartBtn != null) clearCartBtn.setVisible(cartTab);
 
         if (buyCartBtn != null) buyCartBtn.active = cartTab && !isImportingDeck() && !cart.isEmpty() && canAffordCart();
         if (clearCartBtn != null) clearCartBtn.active = cartTab && !isImportingDeck() && !cart.isEmpty();
@@ -1324,7 +1325,7 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
     private boolean handleGameMenuClick(net.minecraft.client.input.MouseButtonEvent click, boolean bl, int mx, int my) {
         for (int i = gameMenuButtons.size() - 1; i >= 0; i--) {
             Button button = gameMenuButtons.get(i);
-            if (button.visible && button.mouseClicked(click, bl)) {
+            if (button.isVisible() && button.mouseClicked(click, bl)) {
                 updateWidgetVisibility();
                 return true;
             }
@@ -1395,7 +1396,7 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
         m.scale(sx, sy);
 
         ctx.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 tex.id(),
                 0, 0,
                 0f, 0f,
@@ -1572,7 +1573,7 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
 
         if (tab == Tab.STORE) {
             // fields
-        searchField.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
+        searchField.extractRenderState(ctx.unwrap());
 
             // helper text under search field
             int hx = searchField.getX() + 2;
@@ -1639,21 +1640,21 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
 
     private void renderGameMenu(GuiGraphics ctx, int mouseX, int mouseY, float delta) {
         for (Button button : gameMenuButtons) {
-            if (button.visible) {
-                button.extractRenderState(ctx.unwrap(), mouseX, mouseY, delta);
+            if (button.isVisible()) {
+                button.extractRenderState(ctx.unwrap());
             }
         }
     }
 
     private boolean isMouseOverGameButton(int mx, int my) {
-        if (gameBtn == null || !gameBtn.visible) return false;
+        if (gameBtn == null || !gameBtn.isVisible()) return false;
         return mx >= gameBtn.getX() && my >= gameBtn.getY()
                 && mx < gameBtn.getX() + gameBtn.getWidth()
                 && my < gameBtn.getY() + gameBtn.getHeight();
     }
 
     private boolean isMouseOverSortButton(int mx, int my) {
-        if (sortBtn == null || !sortBtn.visible) return false;
+        if (sortBtn == null || !sortBtn.isVisible()) return false;
         return mx >= sortBtn.getX() && my >= sortBtn.getY()
                 && mx < sortBtn.getX() + sortBtn.getWidth()
                 && my < sortBtn.getY() + sortBtn.getHeight();
@@ -1712,7 +1713,7 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
             m.scale(sx, sy);
 
             ctx.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     previewTex.id(),
                     0, 0,
                     0f, 0f,

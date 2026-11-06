@@ -21,4 +21,6 @@ rootProject.name = 'MtgCard'
 
 include 'common'
 include 'fabric'
-include 'neoforge'
+// NeoForge has no 26.4 snapshot release. Use the 26.3 branch for NeoForge.
+// Re-enable this module when a matching NeoForge release is available.
+// include 'neoforge'

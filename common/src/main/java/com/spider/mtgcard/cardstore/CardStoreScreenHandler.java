@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import com.spider.mtgcard.util.CompatSlot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -94,14 +95,14 @@ public class CardStoreScreenHandler extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory inv, int x, int y) {
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
-                this.addSlot(new Slot(inv, col + row * 9 + 9, x + col * 18, y + row * 18));
+                this.addSlot(new CompatSlot(inv, col + row * 9 + 9, x + col * 18, y + row * 18));
             }
         }
     }
 
     private void addHotbar(Inventory inv, int x, int y) {
         for (int col = 0; col < 9; ++col) {
-            this.addSlot(new Slot(inv, col, x + col * 18, y));
+            this.addSlot(new CompatSlot(inv, col, x + col * 18, y));
         }
     }
 

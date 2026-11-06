@@ -141,7 +141,7 @@ public class DeckControlEntityRenderer implements BlockEntityRenderer<DeckContro
 
         final double chord = 2.0 * radius * Math.sin(step * 0.5);
         float size = (float) (chord * 0.42);
-        size = Mth.clamp(size, 0.02f, 0.20f);
+        size = Math.clamp(size, 0.02f, 0.20f);
 
         for (int i = 0; i < count; i++) {
             final double a = base + i * step;

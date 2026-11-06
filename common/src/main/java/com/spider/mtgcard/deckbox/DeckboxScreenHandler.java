@@ -1,5 +1,6 @@
 package com.spider.mtgcard.deckbox;
 
+import com.spider.mtgcard.util.CompatSlot;
 import com.spider.mtgcard.item.ModItemTags;
 import com.spider.mtgcard.screen.ModScreenHandlers;
 import net.minecraft.world.entity.player.Player;
@@ -92,13 +93,13 @@ public class DeckboxScreenHandler extends AbstractContainerMenu {
         // main inventory (3 rows)
         for (int row = 0; row < 3; ++row) {
             for (int col = 0; col < 9; ++col) {
-                this.addSlot(new Slot(playerInv, col + row * 9 + 9, left + col * 18, top + row * 18));
+                this.addSlot(new CompatSlot(playerInv, col + row * 9 + 9, left + col * 18, top + row * 18));
             }
         }
         // hotbar
         int hotbarTop = top + 58;
         for (int col = 0; col < 9; ++col) {
-            this.addSlot(new Slot(playerInv, col, left + col * 18, hotbarTop));
+            this.addSlot(new CompatSlot(playerInv, col, left + col * 18, hotbarTop));
         }
     }
 
@@ -159,7 +160,7 @@ public class DeckboxScreenHandler extends AbstractContainerMenu {
         return stack.is(ModItemTags.TCG_CARD);
     }
 
-    private static class CardOnlySlot extends Slot {
+    private static class CardOnlySlot extends CompatSlot {
         public CardOnlySlot(Container inventory, int index, int x, int y) {
             super(inventory, index, x, y);
         }
@@ -167,7 +168,7 @@ public class DeckboxScreenHandler extends AbstractContainerMenu {
         @Override public int getMaxStackSize() { return 64; } // or whatever your card stacks use
     }
 
-    private static class BundleOnlySlot extends Slot {
+    private static class BundleOnlySlot extends CompatSlot {
         public BundleOnlySlot(Container inventory, int index, int x, int y) {
             super(inventory, index, x, y);
         }

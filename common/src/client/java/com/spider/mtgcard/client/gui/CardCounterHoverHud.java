@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import com.spider.mtgcard.client.compat.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
@@ -35,7 +35,7 @@ public final class CardCounterHoverHud {
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick(client));
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath(Mtgcard.MOD_ID, "card_counter_hover"),
-                (graphics, tickDelta) -> renderHud(new GuiGraphics(graphics))
+                graphics -> renderHud(new GuiGraphics(graphics))
         );
     }
 
@@ -92,7 +92,7 @@ public final class CardCounterHoverHud {
             // icon
             if (r.iconTex != null) {
                 // draw full texture into 16x16 (no stretching weirdness)
-                ctx.blit(RenderPipelines.GUI_TEXTURED, r.iconTex,
+                ctx.blit(GuiPipeline.TEXTURED, r.iconTex,
                         x, ry, 0, 0,
                         ICON, ICON,
                         ICON, ICON,

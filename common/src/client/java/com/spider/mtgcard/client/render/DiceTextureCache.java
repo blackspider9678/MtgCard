@@ -5,7 +5,7 @@ import com.spider.mtgcard.Mtgcard;
 import com.spider.mtgcard.dice.DiceAppearance;
 import com.spider.mtgcard.dice.DiceGradientType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 
@@ -235,7 +235,7 @@ public final class DiceTextureCache {
                 Mtgcard.MOD_ID,
                 "dynamic/dice/" + label + "_" + Integer.toUnsignedString(nextId++, 36)
         );
-        Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "mtgcard/" + label, image));
+        Minecraft.getInstance().getTextureManager().register(id, com.spider.mtgcard.client.compat.DynamicTextures.upload(() -> "mtgcard/" + label, image));
         return new TextureRef(id, image.getWidth(), image.getHeight());
     }
 

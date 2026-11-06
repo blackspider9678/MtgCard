@@ -11,7 +11,7 @@ import com.spider.mtgcard.util.StackData;
 import com.spider.mtgcard.util.TcgCardMeta;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -46,7 +46,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class CardArtManager {
 
-    public record TextureRef(Identifier id, int texW, int texH, DynamicTexture tex) {}
+    public record TextureRef(Identifier id, int texW, int texH, TextureResources tex) {}
 
     private static final Map<String, TextureRef> TEX = new ConcurrentHashMap<>();
     private static final ConcurrentMap<String, String> DISK_INDEX = new ConcurrentHashMap<>();
@@ -1206,10 +1206,12 @@ public final class CardArtManager {
                 try { old.tex().close(); } catch (Throwable ignored) {}
             }
 
-            DynamicTexture tex = new DynamicTexture(() -> "mtgcard/" + artKey, img);
+            int imageWidth = img.getWidth();
+            int imageHeight = img.getHeight();
+            TextureResources tex = com.spider.mtgcard.client.compat.DynamicTextures.upload(() -> "mtgcard/" + artKey, img);
             Minecraft.getInstance().getTextureManager().register(texId, tex);
 
-            TEX.put(artKey, new TextureRef(texId, img.getWidth(), img.getHeight(), tex));
+            TEX.put(artKey, new TextureRef(texId, imageWidth, imageHeight, tex));
         } catch (Throwable t) {
             try { img.close(); } catch (Throwable ignored) {}
         }

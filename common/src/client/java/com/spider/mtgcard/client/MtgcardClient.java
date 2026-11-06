@@ -25,8 +25,7 @@ import com.spider.mtgcard.util.ArtImageStorage;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -42,6 +41,29 @@ public final class MtgcardClient implements ClientModInitializer {
         // Safe early: payload types, networking receivers, screen registration, model loading plugin
         ModPayloads.registerTypes();
         ClientEntrypoints.init();
+        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(
+                com.spider.mtgcard.registry.ModParticles.ORBIT_GLYPH,
+                net.minecraft.client.particle.EndRodParticle.Provider::new);
+
+        // Register providers before client registries freeze.
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.CARD_DISPLAY, CardDisplayEntityRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.D6_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.D4_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.D8_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.D10_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.D12_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.D20_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.D100_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
+
+        BlockEntityRenderers.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, ModBlockEntities.DISPLAY_BLOCK,
+                com.spider.mtgcard.client.displayblock.DisplayBlockEntityRenderer::new
+        );
+        BlockEntityRenderers.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, ModBlockEntities.CARD_DB, CardDatabaseBlockEntityRenderer::new);
+
+        BlockEntityRenderers.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+                ModBlockEntities.DECK_CONTROL,
+                com.spider.mtgcard.client.deckcontrol.DeckControlEntityRenderer::new
+        );
 
         CustomImportClientPackets.registerClientReceivers();
         ArtClientPackets.registerClientReceivers();
@@ -54,13 +76,13 @@ public final class MtgcardClient implements ClientModInitializer {
         CardStoreClientNetworking.register();
         CardDisplayClientPackets.registerClientReceivers();
 
-        MenuScreens.register(ModScreenHandlers.DECKBOX, DeckboxScreen::new);
-        MenuScreens.register(ModScreenHandlers.CARD_DB, CardDatabaseScreen::new);
-        MenuScreens.register(ModScreenHandlers.DECKCONTROL, DeckControlScreen::new);
-        MenuScreens.register(ModScreenHandlers.GRAVEYARD, GraveyardScreen::new);
-        MenuScreens.register(ModScreenHandlers.CARD_STORE, CardStoreScreen::new);
-        MenuScreens.register(ModScreenHandlers.DICE_CUSTOMIZER, DiceCustomizerScreen::new);
-        MenuScreens.register(ModScreenHandlers.SLEEVE_CUSTOMIZER, SleeveCustomizerScreen::new);
+        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.DECKBOX, DeckboxScreen::new);
+        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.CARD_DB, CardDatabaseScreen::new);
+        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.DECKCONTROL, DeckControlScreen::new);
+        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.GRAVEYARD, GraveyardScreen::new);
+        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.CARD_STORE, CardStoreScreen::new);
+        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.DICE_CUSTOMIZER, DiceCustomizerScreen::new);
+        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.SLEEVE_CUSTOMIZER, SleeveCustomizerScreen::new);
         SleeveClientHooks.init();
 
         GuideBookClientNet.init();
@@ -68,7 +90,7 @@ public final class MtgcardClient implements ClientModInitializer {
         CardPeekHud.init();
         CardTooltipHints.init();
 
-        // Window-dependent and renderer registration after client is started
+        // Register HUD hooks after the client has started
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
             lateClientInit();
         });
@@ -79,26 +101,6 @@ public final class MtgcardClient implements ClientModInitializer {
     }
 
     private static void lateClientInit() {
-        // Register renderers AFTER the window/device exists
-        EntityRenderers.register(ModEntities.CARD_DISPLAY, CardDisplayEntityRenderer::new);
-        EntityRenderers.register(ModEntities.D6_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
-        EntityRenderers.register(ModEntities.D4_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
-        EntityRenderers.register(ModEntities.D8_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
-        EntityRenderers.register(ModEntities.D10_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
-        EntityRenderers.register(ModEntities.D12_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
-        EntityRenderers.register(ModEntities.D20_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
-        EntityRenderers.register(ModEntities.D100_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
-
-        BlockEntityRenderers.register(ModBlockEntities.DISPLAY_BLOCK,
-                com.spider.mtgcard.client.displayblock.DisplayBlockEntityRenderer::new
-        );
-        BlockEntityRendererRegistry.register(ModBlockEntities.CARD_DB, CardDatabaseBlockEntityRenderer::new);
-
-        BlockEntityRenderers.register(
-                ModBlockEntities.DECK_CONTROL,
-                com.spider.mtgcard.client.deckcontrol.DeckControlEntityRenderer::new
-        );
-
         CardCounterHoverHud.init();
         UnpackHud.init();
         PackClientEvents.init();

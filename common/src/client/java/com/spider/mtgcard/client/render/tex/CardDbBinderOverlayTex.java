@@ -2,7 +2,7 @@ package com.spider.mtgcard.client.render.tex;
 
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
 // client-only
@@ -24,7 +24,7 @@ public final class CardDbBinderOverlayTex {
             drawBinders(img, front, k);
 
             var name = "mtgcard/carddb_binders_" + (front ? "front_" : "side_") + k;
-            var tex = new DynamicTexture(() -> name, img);
+            var tex = com.spider.mtgcard.client.compat.DynamicTextures.upload(() -> name, img);
 
             var id = Identifier.fromNamespaceAndPath("mtgcard", "carddb_binders/" + (front ? "front_" : "side_") + k);
 

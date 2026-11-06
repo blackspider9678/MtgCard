@@ -1,5 +1,6 @@
 package com.spider.mtgcard.sleeve;
 
+import com.spider.mtgcard.util.CompatSlot;
 import com.spider.mtgcard.api.SleeveApplication;
 import com.spider.mtgcard.api.SleeveRegistry;
 import com.spider.mtgcard.api.CardItemRegistry;
@@ -32,11 +33,11 @@ public final class SleeveCustomizerMenu extends AbstractContainerMenu {
         this.input = new SimpleContainer(1) {
             @Override public void setChanged() { super.setChanged(); refreshSelection(); }
         };
-        addSlot(new Slot(input, 0, 20, 33) {
+        addSlot(new CompatSlot(input, 0, 20, 33) {
             @Override public boolean mayPlace(ItemStack stack) { return SleeveApplication.isCompatibleInput(stack); }
             @Override public int getMaxStackSize() { return 1; }
         });
-        addSlot(new Slot(result, 0, 143, 33) {
+        addSlot(new CompatSlot(result, 0, 143, 33) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
 
             @Override public void onTake(Player player, ItemStack taken) {
@@ -52,8 +53,8 @@ public final class SleeveCustomizerMenu extends AbstractContainerMenu {
             }
         });
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
-            addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 142));
+            addSlot(new CompatSlot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+        for (int col = 0; col < 9; col++) addSlot(new CompatSlot(inventory, col, 8 + col * 18, 142));
         addDataSlot(selected);
         selected.set(-1);
     }
