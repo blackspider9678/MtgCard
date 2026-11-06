@@ -35,6 +35,7 @@ public final class ModItemGroup {
                             var dc_polished_diorite     = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mtgcard.MOD_ID, "deck_control_polished_diorite"));
                             var dc_polished_andesite    = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mtgcard.MOD_ID, "deck_control_polished_andesite"));
                             var dc_polished_tuff        = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mtgcard.MOD_ID, "deck_control_polished_tuff"));
+                            var dc_polished_calcite        = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mtgcard.MOD_ID, "deck_control_polished_calcite"));
                             var dc_polished_sulfur      = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mtgcard.MOD_ID, "deck_control_polished_sulfur"));
                             var dc_polished_cinnabar    = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mtgcard.MOD_ID, "deck_control_polished_cinnabar"));
                             var dc_polished_deepslate   = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mtgcard.MOD_ID, "deck_control_polished_deepslate"));
@@ -73,6 +74,7 @@ public final class ModItemGroup {
                             if (dc_polished_diorite     != Items.AIR) entries.accept(new ItemStack(dc_polished_diorite));
                             if (dc_polished_andesite    != Items.AIR) entries.accept(new ItemStack(dc_polished_andesite));
                             if (dc_polished_tuff        != Items.AIR) entries.accept(new ItemStack(dc_polished_tuff));
+                            if (dc_polished_calcite        != Items.AIR) entries.accept(new ItemStack(dc_polished_calcite));
                             if (dc_polished_sulfur      != Items.AIR) entries.accept(new ItemStack(dc_polished_sulfur));
                             if (dc_polished_cinnabar    != Items.AIR) entries.accept(new ItemStack(dc_polished_cinnabar));
                             if (dc_polished_deepslate   != Items.AIR) entries.accept(new ItemStack(dc_polished_deepslate));

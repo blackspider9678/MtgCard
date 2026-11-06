@@ -52,6 +52,7 @@ public final class ModBlockEntities {
                         ModBlocks.DECK_CONTROL_POLISHED_DIORITE,
                         ModBlocks.DECK_CONTROL_POLISHED_ANDESITE,
                         ModBlocks.DECK_CONTROL_POLISHED_TUFF,
+                        ModBlocks.DECK_CONTROL_POLISHED_CALCITE,
                         ModBlocks.DECK_CONTROL_POLISHED_SULFUR,
                         ModBlocks.DECK_CONTROL_POLISHED_CINNABAR,
                         ModBlocks.DECK_CONTROL_POLISHED_DEEPSLATE,

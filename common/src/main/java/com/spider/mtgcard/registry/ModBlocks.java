@@ -104,6 +104,7 @@ public final class ModBlocks {
     public static Block DECK_CONTROL_POLISHED_DIORITE;
     public static Block DECK_CONTROL_POLISHED_ANDESITE;
     public static Block DECK_CONTROL_POLISHED_TUFF;
+    public static Block DECK_CONTROL_POLISHED_CALCITE;
     public static Block DECK_CONTROL_POLISHED_SULFUR;
     public static Block DECK_CONTROL_POLISHED_CINNABAR;
     public static Block DECK_CONTROL_POLISHED_DEEPSLATE;
@@ -216,6 +217,7 @@ public final class ModBlocks {
         DECK_CONTROL_POLISHED_DIORITE = registerBlockItem("deck_control_polished_diorite", dcSettings, DeckControlBlock::new);
         DECK_CONTROL_POLISHED_ANDESITE = registerBlockItem("deck_control_polished_andesite", dcSettings, DeckControlBlock::new);
         DECK_CONTROL_POLISHED_TUFF = registerBlockItem("deck_control_polished_tuff", dcSettings, DeckControlBlock::new);
+        DECK_CONTROL_POLISHED_CALCITE = registerBlockItem("deck_control_polished_calcite", dcSettings, DeckControlBlock::new);
         DECK_CONTROL_POLISHED_SULFUR = registerBlockItem("deck_control_polished_sulfur", dcSettings, DeckControlBlock::new);
         DECK_CONTROL_POLISHED_CINNABAR = registerBlockItem("deck_control_polished_cinnabar", dcSettings, DeckControlBlock::new);
         DECK_CONTROL_POLISHED_DEEPSLATE = registerBlockItem("deck_control_polished_deepslate", dcSettings, DeckControlBlock::new);
