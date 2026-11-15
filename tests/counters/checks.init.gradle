@@ -1,0 +1,18 @@
+gradle.projectsEvaluated {
+    def target = rootProject.findProject(':fabric') ?: rootProject
+    def version = Math.max(rootProject.hasProperty('java_version') ? rootProject.java_version.toInteger() : 21, JavaVersion.current().majorVersion.toInteger())
+    def compiler = target.tasks.register('compileCounterColorChecks', JavaCompile) {
+        dependsOn target.tasks.named('classes')
+        source rootProject.file('tests/counters/CounterColorsTest.java')
+        classpath = target.sourceSets.main.compileClasspath + target.sourceSets.main.output
+        destinationDirectory = target.layout.buildDirectory.dir('counter-color-checks')
+        javaCompiler = target.javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(version) }
+        options.encoding = 'UTF-8'
+    }
+    target.tasks.register('counterColorChecks', JavaExec) {
+        dependsOn compiler
+        classpath = target.sourceSets.main.runtimeClasspath + files(compiler.flatMap { it.destinationDirectory })
+        mainClass = 'com.spider.mtgcard.util.CounterColorsTest'
+        javaLauncher = target.javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(version) }
+    }
+}

@@ -48,7 +48,7 @@ public class CardDisplayEntityRenderer extends EntityRenderer<CardDisplayEntity,
     private static final long CACHE_EXPIRE_TICKS = 200L;
     private static final double COUNTER_RENDER_DISTANCE_SQR = 12.0D * 12.0D;
 
-    public record CounterIcon(Identifier texture) {}
+    public record CounterIcon(Identifier texture, int rgb) {}
 
     public record CardState(UUID id, ItemStack stack, Identifier texId, int texW, int texH,
                              int rotStep, int faceIndex, boolean foil, List<CounterIcon> counters) {}
@@ -195,7 +195,7 @@ public class CardDisplayEntityRenderer extends EntityRenderer<CardDisplayEntity,
             float x = startX;
             float y = startY - i * (icon + gapY);
 
-            Identifier iconTex = counters.get(i).texture();
+            Identifier iconTex = com.spider.mtgcard.client.ui.CounterIconColors.recolored(counters.get(i).texture(),counters.get(i).rgb());
             var layer = RenderTypes.entityCutout(iconTex);
 
             queue.submitCustomGeometry(matrices, layer, (entry, vc) -> {
@@ -444,7 +444,7 @@ public class CardDisplayEntityRenderer extends EntityRenderer<CardDisplayEntity,
                 continue;
             }
             icons.add(new CounterIcon(
-                    Identifier.fromNamespaceAndPath("mtgcard", "textures/gui/counters/" + iconKey + ".png")
+                    Identifier.fromNamespaceAndPath("mtgcard", "textures/gui/counters/" + iconKey + ".png"),com.spider.mtgcard.util.CounterColorData.read(meta,key)
             ));
         }
 

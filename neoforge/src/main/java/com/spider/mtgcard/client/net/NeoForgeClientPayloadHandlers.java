@@ -39,6 +39,7 @@ public final class NeoForgeClientPayloadHandlers {
     public static void handle(String action, Object payload) {
         switch (action) {
             case "unbundle_progress" -> handleUnbundleProgress((UnbundleProgressPayload) payload);
+            case "scryfall_info_response" -> com.spider.mtgcard.client.ScryfallInfoManager.acceptResponse((com.spider.mtgcard.net.ScryfallInfoPackets.Response) payload);
             case "art_chunk" -> artChunk((ArtPackets.ArtChunk) payload);
             case "guide_open" -> openGuideBook();
             case "custom_import_open" -> openCustomImport();

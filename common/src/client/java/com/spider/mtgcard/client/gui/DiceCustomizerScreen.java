@@ -27,6 +27,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Optional;
 
 public class DiceCustomizerScreen extends LegacyContainerScreen<DiceCustomizerScreenHandler> {
+    private static final Identifier ECHO_SHARD_HINT = Identifier.fromNamespaceAndPath("minecraft", "textures/item/echo_shard.png");
+    private final com.spider.mtgcard.client.ui.ItemSlotOutline echoShardOutline = new com.spider.mtgcard.client.ui.ItemSlotOutline();
     private static final int TAB_X = 12;
     private static final int TAB_Y = 24;
     private static final int TAB_W = 56;
@@ -406,6 +408,11 @@ public class DiceCustomizerScreen extends LegacyContainerScreen<DiceCustomizerSc
             ctx.fill(x, y, x + 18, y + 18, 0xFF1A1A1A);
             drawBorder(ctx, x, y, 18, 18, UiTheme.BTN_BORDER);
         }
+        // A visual hint only: never put a placeholder stack into the ingredient container.
+        Slot echoSlot = menu.getSlot(DiceCustomizerScreenHandler.MATERIAL_SLOT);
+        if (!echoSlot.hasItem()) {
+            echoShardOutline.draw(ctx,ECHO_SHARD_HINT,leftPos+echoSlot.x,topPos+echoSlot.y);
+        }
     }
 
     private void renderPreview(GuiGraphics ctx) {
@@ -490,9 +497,9 @@ public class DiceCustomizerScreen extends LegacyContainerScreen<DiceCustomizerSc
         ctx.drawString(font, Component.literal("HEX"), leftPos + HEX_X, topPos + 56, UiTheme.MUTED);
         ctx.drawString(font, Component.literal("PREVIEW"), leftPos + PREVIEW_X, topPos + 44, UiTheme.MUTED);
 
-        drawCentered(ctx, "R", leftPos + 33, topPos + 108, 0xFFFF6B6B);
-        drawCentered(ctx, "G", leftPos + 75, topPos + 108, 0xFF6BFF8A);
-        drawCentered(ctx, "B", leftPos + 117, topPos + 108, 0xFF72A0FF);
+        drawCentered(ctx, "R", leftPos + 33, topPos + (FIELD_Y-10), 0xFFFF6B6B);
+        drawCentered(ctx, "G", leftPos + 75, topPos + (FIELD_Y-10), 0xFF6BFF8A);
+        drawCentered(ctx, "B", leftPos + 117, topPos + (FIELD_Y-10), 0xFF72A0FF);
 
         ctx.drawString(font, Component.literal("GRADIENT"), leftPos + 152, topPos + 100, UiTheme.MUTED);
         ctx.drawString(font, Component.literal("MATERIAL"), leftPos + 146, topPos + 134, UiTheme.MUTED);

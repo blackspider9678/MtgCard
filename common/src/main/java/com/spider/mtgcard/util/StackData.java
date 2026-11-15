@@ -90,6 +90,9 @@ public final class StackData {
         // names
         net.minecraft.nbt.CompoundTag names = meta.getCompound("counter_names").orElseGet(net.minecraft.nbt.CompoundTag::new);
         names.remove(k);
+        var colors = meta.getCompound("counter_colors").orElseGet(net.minecraft.nbt.CompoundTag::new);
+        colors.remove(k);
+        meta.put("counter_colors",colors);
         meta.put("counter_names", names);
 
         root.put("mtg_meta", meta);
