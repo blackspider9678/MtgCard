@@ -15,6 +15,9 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.spider.mtgcard.api.DeckboxStorage;
+import java.util.UUID;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.ContainerData;
@@ -48,6 +51,9 @@ public class DeckboxBlockEntity extends RandomizableContainerBlockEntity {
             .toArray();
 
     private NonNullList<ItemStack> inventory = NonNullList.withSize(INVENTORY_SIZE, ItemStack.EMPTY);
+
+    private @Nullable UUID deckboxId;
+    private boolean loadingExternalRecord;
 
     // tint (persisted)
     private int rgbTint = 0xFFFFFF;
@@ -99,6 +105,52 @@ public class DeckboxBlockEntity extends RandomizableContainerBlockEntity {
 
     public void markDirty() {
         setChanged();
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        persistExternalRecord();
+    }
+
+    public UUID ensureStorageId() {
+        if (deckboxId == null) {
+            deckboxId = UUID.randomUUID();
+            super.setChanged();
+        }
+        return deckboxId;
+    }
+
+    public @Nullable UUID getStorageId() {
+        return deckboxId;
+    }
+
+    public void loadStorageId(UUID id) {
+        deckboxId = id;
+        if (level == null || level.isClientSide()) return;
+        var stored = DeckboxStorage.load(level.getServer(), level.registryAccess(), id);
+        stored.ifPresent(record -> {
+            loadingExternalRecord = true;
+            try {
+                inventory = NonNullList.withSize(INVENTORY_SIZE, ItemStack.EMPTY);
+                for (int slot = 0; slot < Math.min(INVENTORY_SIZE, record.items().size()); slot++) {
+                    inventory.set(slot, record.items().get(slot).copy());
+                }
+                super.setChanged();
+            } finally {
+                loadingExternalRecord = false;
+            }
+        });
+        if (stored.isEmpty()) {
+            // Missing records are recreated from any legacy/container data that placement supplied.
+            persistExternalRecord();
+        }
+    }
+
+    public void persistExternalRecord() {
+        if (loadingExternalRecord || deckboxId == null || level == null || level.isClientSide()) return;
+        String type = BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock()).toString();
+        DeckboxStorage.save(level.getServer(), level.registryAccess(), deckboxId, type, getName().getString(), inventory);
     }
 
     private Component getDeckboxName() {
@@ -175,6 +227,7 @@ public class DeckboxBlockEntity extends RandomizableContainerBlockEntity {
         super.loadAdditional(tag, lookup);
 
         rgbTint = tag.contains("RgbTint") ? tag.getInt("RgbTint") : 0xFFFFFF;
+        deckboxId = parseUuid(tag.getString(DeckboxStorage.BLOCK_ID_KEY)).orElse(null);
 
         inventory = NonNullList.withSize(INVENTORY_SIZE, ItemStack.EMPTY);
         if (!tryLoadLootTable(tag)) {
@@ -188,6 +241,7 @@ public class DeckboxBlockEntity extends RandomizableContainerBlockEntity {
         tag.remove("CustomName");
 
         tag.putInt("RgbTint", rgbTint);
+        if (deckboxId != null) tag.putString(DeckboxStorage.BLOCK_ID_KEY, deckboxId.toString());
 
         if (!trySaveLootTable(tag)) {
             ContainerHelper.saveAllItems(tag, inventory, false, lookup);
@@ -232,7 +286,9 @@ public class DeckboxBlockEntity extends RandomizableContainerBlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider lookup) {
-        return saveWithoutMetadata(lookup);
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("RgbTint", rgbTint);
+        return tag;
     }
 
     @Override
@@ -262,4 +318,9 @@ public class DeckboxBlockEntity extends RandomizableContainerBlockEntity {
             }
         }
     }
+    private static java.util.Optional<UUID> parseUuid(String value) {
+        try { return java.util.Optional.of(UUID.fromString(value)); }
+        catch (IllegalArgumentException ignored) { return java.util.Optional.empty(); }
+    }
+
 }

@@ -1,6 +1,10 @@
 package com.spider.mtgcard.deckbox;
 
 import com.mojang.serialization.MapCodec;
+import com.spider.mtgcard.api.DeckboxStorage;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -185,7 +189,7 @@ public class DeckboxBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         return 0;
     }
 
-    /* ---------------- Use (dye or open) ---------------- */
+    /* ---------------- Open ---------------- */
 
     @Override
     public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos,
@@ -195,6 +199,8 @@ public class DeckboxBlock extends BaseEntityBlock implements SimpleWaterloggedBl
 
         BlockEntity be = world.getBlockEntity(pos);
         if (be instanceof DeckboxBlockEntity deckbox) {
+            deckbox.ensureStorageId();
+            deckbox.persistExternalRecord();
             player.openMenu(deckbox);
             return InteractionResult.CONSUME;
         }
@@ -216,7 +222,11 @@ public class DeckboxBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         BlockEntity be = world.getBlockEntity(pos);
 
         if (be instanceof DeckboxBlockEntity deckbox) {
-            if (!world.isClientSide() && player.getAbilities().instabuild && !deckbox.isEmpty()) {
+            if (!world.isClientSide()) {
+                deckbox.ensureStorageId();
+                deckbox.persistExternalRecord();
+            }
+            if (!world.isClientSide() && player.getAbilities().instabuild) {
                 ItemStack drop = createDeckboxDrop(deckbox);
                 ItemEntity itemEntity = new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
                 itemEntity.setDefaultPickUpDelay();
@@ -250,10 +260,25 @@ public class DeckboxBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     @Override
     public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         if (!world.isClientSide()) {
+            BlockEntity placed = world.getBlockEntity(pos);
+            if (placed instanceof DeckboxBlockEntity deckbox) {
+                var contents = stack.get(DataComponents.CONTAINER);
+                if (contents != null) {
+                    var items = net.minecraft.core.NonNullList.withSize(DeckboxBlockEntity.INVENTORY_SIZE, ItemStack.EMPTY);
+                    contents.copyInto(items);
+                    for (int slot = 0; slot < items.size(); slot++) deckbox.setStack(slot, items.get(slot));
+                }
+            }
             var comp = stack.get(DataComponents.CUSTOM_DATA);
             if (comp != null) {
                 CompoundTag tag = comp.copyTag();
-                if (tag != null && tag.contains(LEGACY_BLOCK_ENTITY_TAG)) {
+                String storedId = tag.getString(DeckboxStorage.ITEM_ID_KEY);
+                if (placed instanceof DeckboxBlockEntity deckbox && !storedId.isBlank()) {
+                    try { deckbox.loadStorageId(java.util.UUID.fromString(storedId)); }
+                    catch (IllegalArgumentException ignored) { deckbox.ensureStorageId(); }
+                    // Load cards first: setting tint also persists the external record.
+                    deckbox.setRgbTint(tag.contains(ITEM_TINT_KEY) ? tag.getInt(ITEM_TINT_KEY) : 0xFFFFFF);
+                } else if (tag.contains(LEGACY_BLOCK_ENTITY_TAG)) {
                     CompoundTag beTag = tag.getCompound(LEGACY_BLOCK_ENTITY_TAG);
                     if (!beTag.isEmpty()) {
 
@@ -272,10 +297,10 @@ public class DeckboxBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                                     ItemStack stackToSet = ItemStack.EMPTY;
                                     CompoundTag inner = st.getCompound("Stack");
                                     if (!inner.isEmpty()) {
-                                        stackToSet = ItemStack.CODEC.parse(NbtOps.INSTANCE, inner)
+                                        stackToSet = ItemStack.CODEC.parse(RegistryOps.create(NbtOps.INSTANCE, world.registryAccess()), inner)
                                                 .result().orElse(ItemStack.EMPTY);
                                     } else {
-                                        stackToSet = ItemStack.CODEC.parse(NbtOps.INSTANCE, st)
+                                        stackToSet = ItemStack.CODEC.parse(RegistryOps.create(NbtOps.INSTANCE, world.registryAccess()), st)
                                                 .result().orElse(ItemStack.EMPTY);
                                     }
 
@@ -298,9 +323,23 @@ public class DeckboxBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                     }
                 }
             }
+            if (placed instanceof DeckboxBlockEntity deckbox) {
+                deckbox.ensureStorageId();
+                deckbox.persistExternalRecord();
+            }
         }
 
         super.setPlacedBy(world, pos, state, placer, stack);
+    }
+
+    @Override
+    protected java.util.List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        // Also migrate existing world boxes broken by explosions or other non-player causes.
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof DeckboxBlockEntity deckbox) {
+            deckbox.ensureStorageId();
+            deckbox.persistExternalRecord();
+        }
+        return super.getDrops(state, params);
     }
 
     /* ---------------- helpers ---------------- */
@@ -308,9 +347,11 @@ public class DeckboxBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     private static ItemStack createDeckboxDrop(DeckboxBlockEntity deckbox) {
         ItemStack drop = new ItemStack(deckbox.getBlockState().getBlock());
         drop.applyComponents(deckbox.collectComponents());
+        drop.remove(DataComponents.CONTAINER);
 
         CompoundTag itemData = drop.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         itemData.putInt(ITEM_TINT_KEY, deckbox.getRgbTint());
+        itemData.putString(DeckboxStorage.ITEM_ID_KEY, deckbox.ensureStorageId().toString());
         drop.set(DataComponents.CUSTOM_DATA, CustomData.of(itemData));
         return drop;
     }

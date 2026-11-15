@@ -1,0 +1,27 @@
+allprojects {
+    if (path != ':neoforge') return
+    afterEvaluate {
+        sourceSets.main.java.srcDir rootProject.file('tests/deckbox/neoforge-java')
+        neoForge.runs.server {
+            gameDirectory = rootProject.file('tests/deckbox/run')
+            programArguments.add('--nogui')
+            if (project.hasProperty('deckboxQuickChecks')) systemProperty('deckbox.quickChecks', 'true')
+        }
+        tasks.named('runServer') {
+            doFirst {
+                def run = rootProject.file('tests/deckbox/run')
+                run.mkdirs()
+                new File(run, 'eula.txt').text = 'eula=true\n'
+                if (!new File(run, 'server.properties').exists()) {
+                    new File(run, 'server.properties').text = 'online-mode=false\nserver-ip=127.0.0.1\nserver-port=25588\nspawn-protection=0\nview-distance=2\nsimulation-distance=2\nmax-tick-time=-1\n'
+                }
+                new File(run, 'result.txt').delete()
+            }
+            doLast {
+                def result = rootProject.file('tests/deckbox/run/result.txt')
+                if (!result.exists() || !result.text.startsWith('PASS ')) throw new GradleException(result.exists() ? result.text : 'No check result')
+                println result.text
+            }
+        }
+    }
+}
