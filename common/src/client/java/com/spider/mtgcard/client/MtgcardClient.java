@@ -50,6 +50,8 @@ public final class MtgcardClient implements ClientModInitializer {
 
         // Safe early: payload types, networking receivers, screen registration, model loading plugin
         ModPayloads.registerTypes();
+        ScryfallInfoManager.registerClient();
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler,client) -> com.spider.mtgcard.client.ui.CounterIconColors.clear());
         ClientEntrypoints.init();
 
         CustomImportClientPackets.registerClientReceivers();

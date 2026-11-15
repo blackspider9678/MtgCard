@@ -70,6 +70,8 @@ public final class MtgcardNeoForgeClient {
     private static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ArtImageStorage.ensureWebpCodecsRegistered();
+            ScryfallInfoManager.registerClient();
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler,client) -> com.spider.mtgcard.client.ui.CounterIconColors.clear());
             FlashbackArtBridge.init();
             CardArtManager.init();
         });
