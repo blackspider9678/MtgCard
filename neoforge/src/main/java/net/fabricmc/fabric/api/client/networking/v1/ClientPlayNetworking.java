@@ -17,6 +17,11 @@ public final class ClientPlayNetworking {
         }
     }
 
+    public static boolean canSend(CustomPacketPayload.Type<?> type) {
+        var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
+        return connection != null && connection.hasChannel(type.id());
+    }
+
     public static void send(CustomPacketPayload payload) {
         ClientPacketDistributor.sendToServer(payload);
     }

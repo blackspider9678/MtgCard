@@ -89,6 +89,7 @@ public final class MtgcardNeoForge {
     private static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
             NeoForgePackServerEvents.onPlayerLoggedOut(player);
+            com.spider.mtgcard.content.pack.cache.ScryfallInfoServer.disconnect(player.level().getServer(), player.getUUID());
         }
     }
 
