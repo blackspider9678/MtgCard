@@ -46,6 +46,7 @@ public class LifePointBlockEntity extends BlockEntity {
     // ----- counters -----
     private final Map<String, Integer> counters = new LinkedHashMap<>();
     private final Map<String, String> counterIcons = new HashMap<>();
+    private final Map<String, Integer> counterColors = new HashMap<>();
 
     // ----- groups / turn system -----
     private UUID groupId = null;
@@ -150,6 +151,14 @@ public class LifePointBlockEntity extends BlockEntity {
 
     public Map<String, Integer> getCounters() { return counters; }
     public Map<String, String> getCounterIcons() { return counterIcons; }
+    public Map<String,Integer> getCounterColors(){ return counterColors; }
+    public void setCounterColor(String key,int rgb){
+        String k=key==null?"":key.trim().toLowerCase(Locale.ROOT);
+        if(!counters.containsKey(k)) return;
+        counterColors.put(k,rgb&0xFFFFFF);
+        sync();
+    }
+
     public Long2IntMap getCommanderDamage() { return commanderDamage; }
 
 
@@ -260,6 +269,7 @@ public class LifePointBlockEntity extends BlockEntity {
         if (k.equals("poison") || k.equals("experience") || k.equals("energy")) return;
 
         counterIcons.remove(k);
+        counterColors.remove(k);
         counters.remove(k);
         sync();
     }
@@ -482,6 +492,9 @@ public class LifePointBlockEntity extends BlockEntity {
         var ci = new CompoundTag();
         for (var e : counterIcons.entrySet()) ci.putString(e.getKey(), e.getValue());
         tag.put("CounterIcons", ci);
+        var cc = new CompoundTag();
+        counterColors.forEach(cc::putInt);
+        tag.put("CounterColors",cc);
 
         // commander damage (new long-key format)
         if (commanderDamage.isEmpty()) {
@@ -595,6 +608,9 @@ public class LifePointBlockEntity extends BlockEntity {
         }
 
         // counter icons
+        counterColors.clear();
+        var cc = tag.getCompound("CounterColors");
+        for(String key:cc.getAllKeys()) counterColors.put(key,cc.getInt(key)&0xFFFFFF);
         counterIcons.clear();
         var ci = tag.contains("CounterIcons", Tag.TAG_COMPOUND) ? tag.getCompound("CounterIcons") : null;
         if (ci != null) {

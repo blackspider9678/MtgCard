@@ -928,6 +928,9 @@ public final class LifePointPackets {
         var ci = new CompoundTag();
         for (var e : lp.getCounterIcons().entrySet()) ci.putString(e.getKey(), e.getValue());
         n.put("CounterIcons", ci);
+        var cc = new CompoundTag();
+        lp.getCounterColors().forEach(cc::putInt);
+        n.put("CounterColors",cc);
 
         // Commander damage: legacy compound (optional) + new list for display
         var cdList = new net.minecraft.nbt.ListTag();

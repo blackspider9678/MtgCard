@@ -130,10 +130,12 @@ public class DisplayBlockEntityRenderer implements BlockEntityRenderer<DisplayBl
     private static final class CounterEntry {
         final int value;
         final String iconKey;
+        final int rgb;
 
-        CounterEntry(int value, String iconKey) {
+        CounterEntry(int value, String iconKey, int rgb) {
             this.value = value;
             this.iconKey = iconKey;
+            this.rgb = rgb;
         }
     }
 
@@ -563,18 +565,18 @@ public class DisplayBlockEntityRenderer implements BlockEntityRenderer<DisplayBl
         }
 
         for (String core : List.of("poison", "energy", "experience")) {
-            addCounterEntry(core, counters, icons, out);
+            addCounterEntry(core, counters, icons, st, out);
             keys.remove(core);
         }
 
         List<String> rest = new ArrayList<>(keys);
         rest.sort(String::compareToIgnoreCase);
         for (String key : rest) {
-            addCounterEntry(key, counters, icons, out);
+            addCounterEntry(key, counters, icons, st, out);
         }
     }
 
-    private static void addCounterEntry(String key, CompoundTag counters, CompoundTag icons, List<CounterEntry> out) {
+    private static void addCounterEntry(String key, CompoundTag counters, CompoundTag icons, CompoundTag st, List<CounterEntry> out) {
         int value = counters.contains(key) ? counters.getInt(key) : 0;
         if (value <= 0) return;
 
@@ -584,7 +586,7 @@ public class DisplayBlockEntityRenderer implements BlockEntityRenderer<DisplayBl
         else if (key.equals("experience")) iconKey = "experience";
         else iconKey = normalizeIconKey(icons.contains(key) ? icons.getString(key) : "none");
 
-        out.add(new CounterEntry(value, iconKey));
+        out.add(new CounterEntry(value, iconKey, st.getCompound("CounterColors").contains(key)?st.getCompound("CounterColors").getInt(key):(st.contains("IconSwapColor")?st.getInt("IconSwapColor"):0xFF0000)));
     }
 
     private static String normalizeCounterKey(String key) {
@@ -1262,7 +1264,7 @@ public class DisplayBlockEntityRenderer implements BlockEntityRenderer<DisplayBl
             float ix0 = ix1 - iconSize;
             float cy = (iy0 + iy1) * 0.5f;
 
-            ResourceLocation tex = resolveIconIdRecolored(e.iconKey, s.iconColor);
+            ResourceLocation tex = resolveIconIdRecolored(e.iconKey, e.rgb);
 
             queue.submitCustomGeometry(
                     matrices,

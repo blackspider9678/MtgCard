@@ -2,131 +2,86 @@ package com.spider.mtgcard.client;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.minecraft.nbt.CompoundTag;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class ScryfallInfoManager {
     private ScryfallInfoManager() {}
 
-    private static final boolean DEBUG = true;
-
-    private static void log(String msg) {
-        if (!DEBUG) return;
-    }
-
     private static final Gson GSON = new Gson();
-
-    private static final HttpClient HTTP = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(6))
-            .followRedirects(HttpClient.Redirect.NORMAL)
-            .build();
-
-    // "Feels live" but avoids hammering Scryfall.
     private static final long TTL_MS = 15 * 60 * 1000L;
-
     private static final ConcurrentHashMap<String, Entry> CACHE = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<String, CompletableFuture<Void>> IN_FLIGHT = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Long> IN_FLIGHT = new ConcurrentHashMap<>();
 
-    public static Entry getCached(String scryfallId) {
-        if (scryfallId == null || scryfallId.isBlank()) {
-            return null;
-        }
-        Entry e = CACHE.get(scryfallId);
-        return e;
+    private static final java.util.Set<String> FETCHING = ConcurrentHashMap.newKeySet();
+
+    public static void registerClient() {
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
+                com.spider.mtgcard.net.ScryfallInfoPackets.Response.ID,
+                (payload, ctx) -> ctx.client().execute(() -> acceptResponse(payload)));
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
+                (handler, client) -> clearSession());
     }
 
-    /** Ensures we have fresh-ish data. Returns immediately; fetch is async if needed. */
-    public static void ensureFresh(String scryfallId) {
-        if (scryfallId == null || scryfallId.isBlank()) {
-            return;
-        }
-
-        Entry existing = CACHE.get(scryfallId);
-        if (existing != null && existing.isFresh()) {
-            return;
-        }
-
-        CompletableFuture<Void> in = IN_FLIGHT.get(scryfallId);
-        if (in != null && !in.isDone()) {
-            return;
-        }
-
-        IN_FLIGHT.computeIfAbsent(scryfallId, ScryfallInfoManager::fetchAsync);
+    public static void clearSession() {
+        CACHE.clear();
+        IN_FLIGHT.clear();
+        FETCHING.clear();
     }
 
-    /** Always re-fetch (used when opening the info panel). */
-    public static void forceRefresh(String scryfallId) {
-        if (scryfallId == null || scryfallId.isBlank()) {
-            return;
+    public static void acceptResponse(com.spider.mtgcard.net.ScryfallInfoPackets.Response payload) {
+        if (!FETCHING.contains(payload.cardId())) return;
+        try {
+            JsonObject root = GSON.fromJson(payload.json(), JsonObject.class);
+            if (root != null && root.has("prices")) {
+                if (CACHE.size() >= 2048) CACHE.clear();
+                CACHE.put(payload.cardId(), Entry.fromScryfall(root));
+            }
+        } catch (RuntimeException ignored) {
+        } finally {
+            FETCHING.remove(payload.cardId());
+            IN_FLIGHT.put(payload.cardId(), System.currentTimeMillis() + 30_000);
         }
-
-        CompletableFuture<Void> in = IN_FLIGHT.get(scryfallId);
-        if (in != null && !in.isDone()) {
-            return;
-        }
-
-        IN_FLIGHT.computeIfAbsent(scryfallId, ScryfallInfoManager::fetchAsync);
     }
 
-    public static boolean isFetching(String scryfallId) {
-        if (scryfallId == null || scryfallId.isBlank()) return false;
-        var f = IN_FLIGHT.get(scryfallId);
-        return f != null && !f.isDone();
+    public static Entry getCached(String id) {
+        return id == null ? null : CACHE.get(id);
     }
 
-    private static CompletableFuture<Void> fetchAsync(String scryfallId) {
-        long start = System.currentTimeMillis();
-        URI uri = URI.create("https://api.scryfall.com/cards/" + scryfallId);
+    public static void ensureFresh(String id) {
+        Entry cached = getCached(id);
+        if (cached == null || !cached.isFresh()) request(id);
+    }
 
-        HttpRequest req = HttpRequest.newBuilder(uri)
-                .timeout(Duration.ofSeconds(10))
-                .header("Accept", "application/json")
-                .header("User-Agent", "MtgCardMod/1.0 (Minecraft client)")
-                .GET()
-                .build();
+    /** Recheck with the server; all players share the server's freshness window. */
+    public static void forceRefresh(String id) { ensureFresh(id); }
 
-        return HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString())
-                .thenAccept(resp -> {
-                    long took = System.currentTimeMillis() - start;
-                    int code = resp.statusCode();
-                    String body = resp.body();
+    public static boolean isFetching(String id) {
+        Long until = id == null ? null : IN_FLIGHT.get(id);
+        // Requests time out after three minutes (including upstream throttle/backoff).
+        return until != null && until > System.currentTimeMillis() && FETCHING.contains(id);
+    }
 
-                    if (code / 100 != 2) {
-                        CACHE.put(scryfallId, Entry.blank());
-                        return;
-                    }
-
-                    try {
-                        JsonObject root = GSON.fromJson(body, JsonObject.class);
-                        if (root == null) {
-                            CACHE.put(scryfallId, Entry.blank());
-                            return;
-                        }
-
-                        Entry entry = Entry.fromScryfall(root);
-                        CACHE.put(scryfallId, entry);
-
-                    } catch (Throwable t) {
-                        CACHE.put(scryfallId, Entry.blank());
-                    }
-                })
-                .exceptionally(ex -> {
-                    long took = System.currentTimeMillis() - start;
-                    CACHE.put(scryfallId, Entry.blank());
-                    return null;
-                })
-                .whenComplete((v, t) -> {
-                    IN_FLIGHT.remove(scryfallId);
-                });
+    private static void request(String id) {
+        if (id == null || id.isBlank()) return;
+        try { if (!java.util.UUID.fromString(id).toString().equals(id)) return; }
+        catch (IllegalArgumentException e) { return; }
+        var networking = com.spider.mtgcard.net.ScryfallInfoPackets.Request.ID;
+        if (!net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(networking)) return;
+        long now = System.currentTimeMillis();
+        if (IN_FLIGHT.getOrDefault(id, 0L) > now) return;
+        if (IN_FLIGHT.size() >= 2048) IN_FLIGHT.entrySet().removeIf(entry -> {
+            if (entry.getValue() > now) return false;
+            FETCHING.remove(entry.getKey());
+            return true;
+        });
+        if (IN_FLIGHT.size() >= 2048) return;
+        IN_FLIGHT.put(id, now + 180_000);
+        FETCHING.add(id);
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+                new com.spider.mtgcard.net.ScryfallInfoPackets.Request(id));
     }
 
     public static final class Entry {

@@ -41,6 +41,14 @@ import java.util.Locale;
 public final class ModPayloads {
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(Mtgcard.MOD_ID).versioned("1");
+        registrar.playToServer(CounterColorPackets.LifeColor.ID,CounterColorPackets.LifeColor.CODEC,
+            (p,ctx)->ctx.enqueueWork(()->CounterColorPackets.handleLife(p,(ServerPlayer)ctx.player())));
+        registrar.playToServer(CounterColorPackets.CardColor.ID,CounterColorPackets.CardColor.CODEC,
+            (p,ctx)->ctx.enqueueWork(()->CounterColorPackets.handleCard(p,(ServerPlayer)ctx.player())));
+        registrar.playToServer(ScryfallInfoPackets.Request.ID, ScryfallInfoPackets.Request.CODEC,
+                (payload, context) -> context.enqueueWork(() -> com.spider.mtgcard.content.pack.cache.ScryfallInfoServer.handle(payload, (ServerPlayer) context.player())));
+        registrar.playToClient(ScryfallInfoPackets.Response.ID, ScryfallInfoPackets.Response.CODEC,
+                (payload, context) -> handleClient("scryfall_info_response", payload, context));
         registrar.playToServer(com.spider.mtgcard.dice.DiceCustomizerPackets.OpenDiceCustomizerC2S.ID, com.spider.mtgcard.dice.DiceCustomizerPackets.OpenDiceCustomizerC2S.CODEC,
             (payload, context) -> context.enqueueWork(() -> com.spider.mtgcard.dice.DiceCustomizerPackets.open((ServerPlayer)context.player())));
         registrar.playToServer(com.spider.mtgcard.dice.DiceCustomizerPackets.CraftDiceC2S.ID, com.spider.mtgcard.dice.DiceCustomizerPackets.CraftDiceC2S.CODEC,
@@ -467,7 +475,7 @@ public final class ModPayloads {
         return player.getInventory().getItem(slot);
     }
 
-    private static void mutateDisplayStack(ServerPlayer player, int entityId, java.util.function.Consumer<ItemStack> edit) {
+    public static void mutateDisplayStack(ServerPlayer player, int entityId, java.util.function.Consumer<ItemStack> edit) {
         if (!(player.level() instanceof ServerLevel level)) {
             return;
         }

@@ -30,6 +30,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 @Mod(Mtgcard.MOD_ID)
 public final class MtgcardNeoForge {
     public MtgcardNeoForge(IEventBus modBus) {
+        com.spider.mtgcard.content.pack.cache.ScryfallInfoServer.register();
         Mtgcard.LOGGER.info("[MtgcardNeoForge] bootstrap");
         ArtImageStorage.ensureWebpCodecsRegistered();
         MtgcardConfig.load();

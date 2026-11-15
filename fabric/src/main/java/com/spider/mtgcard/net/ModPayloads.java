@@ -37,8 +37,12 @@ public final class ModPayloads {
     public static void registerTypes() {
         if (typesRegistered) return;
         typesRegistered = true;
+        CounterColorPackets.registerTypes();
 
         Mtgcard.LOGGER.info("[ModPayloads] registerTypes() starting...");
+
+        PayloadTypeRegistry.playC2S().register(ScryfallInfoPackets.Request.ID, ScryfallInfoPackets.Request.CODEC);
+        PayloadTypeRegistry.playS2C().register(ScryfallInfoPackets.Response.ID, ScryfallInfoPackets.Response.CODEC);
 
         // ---- Art streaming (chunked) ----
         PayloadTypeRegistry.playC2S().register(ArtPackets.ArtRequest.ID, ArtPackets.ArtRequest.CODEC);
@@ -94,8 +98,11 @@ public final class ModPayloads {
 
         if (serverReceiversRegistered) return;
         serverReceiversRegistered = true;
+        CounterColorPackets.registerServer();
 
         Mtgcard.LOGGER.info("[ModPayloads] registerServerReceivers() starting...");
+
+        com.spider.mtgcard.content.pack.cache.ScryfallInfoServer.register();
 
         // Deck Control receivers (SERVER side)
         com.spider.mtgcard.deckcontrol.DeckControlPackets.registerReceivers();

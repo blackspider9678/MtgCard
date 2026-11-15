@@ -174,6 +174,8 @@ public class CardLargeViewScreen extends LegacyScreen {
     private boolean counterEditorOpen = false;
     private String editingCounterKey = null; // null = creating new
     private String editingIconKey = "none";
+    private int editingCounterColor=0xFF0000;
+    private com.spider.mtgcard.client.ui.CounterColorControls counterColorControls;
 
     private record PriceResult(String value, PriceTier tier) {}
 
@@ -294,7 +296,7 @@ public class CardLargeViewScreen extends LegacyScreen {
     /** Draw icon scaled to DEST size, with correct UVs based on actual PNG dimensions. */
     /** Draw icon "contain" (fit inside box, preserve aspect ratio, no cropping). */
     private void drawIconFit(GuiGraphics ctx, ResourceLocation tex, int x, int y, int w, int h) {
-        TexSize sz = getTextureSize(tex);
+        TexSize sz = getTextureSize(com.spider.mtgcard.client.ui.CounterIconColors.sourceOf(tex));
         int tw = Math.max(1, sz.w());
         int th = Math.max(1, sz.h());
 
@@ -542,6 +544,23 @@ public class CardLargeViewScreen extends LegacyScreen {
                 Button.builder(Component.literal("Del"), b -> deleteEditedCounter())
                         .bounds(x + 116, btnY, 54, 18).build()
         );
+        if (height >= 300) counterColorControls=new com.spider.mtgcard.client.ui.CounterColorControls(this::addRenderableWidget,font,
+            x,editorY-58,editorW,editingCounterColor,rgb->{
+                editingCounterColor=rgb;
+                if(editingCounterKey!=null) sendCounterColor(editingCounterKey);
+            });
+        if (height < 300) {
+            counterColorControls=null;
+            createCounterBtn.setWidth(40);
+            saveCounterBtn.setX(x+43);saveCounterBtn.setWidth(40);
+            deleteCounterBtn.setX(x+86);deleteCounterBtn.setWidth(36);
+            addRenderableWidget(Button.builder(Component.literal("Color"),b -> {
+                if(minecraft!=null)minecraft.setScreen(new com.spider.mtgcard.client.ui.CounterColorScreen(this,editingCounterColor,rgb -> {
+                    editingCounterColor=rgb;
+                    if(editingCounterKey!=null)sendCounterColor(editingCounterKey);
+                }));
+            }).bounds(x+125,btnY,45,18).build());
+        }
         if (!counterEditorOpen) beginCreateCounter();
 
         // Disable Save/Del until editor is open (or editing existing)
@@ -634,6 +653,8 @@ public class CardLargeViewScreen extends LegacyScreen {
         counterEditorOpen = true;
         editingCounterKey = null;
         editingIconKey = "none";
+        editingCounterColor=0xFF0000;
+        if(counterColorControls!=null)counterColorControls.setColor(editingCounterColor);
         iconScroll = 0;
         draggingIconBar = false;
         iconBarDragOffset = 0;
@@ -651,6 +672,8 @@ public class CardLargeViewScreen extends LegacyScreen {
         counterEditorOpen = true;
         editingCounterKey = normalizeCounterKey(key);
         editingIconKey = getCounterIcon(stack, editingCounterKey);
+        editingCounterColor=com.spider.mtgcard.util.CounterColorData.read(getMeta(stack),editingCounterKey);
+        if(counterColorControls!=null)counterColorControls.setColor(editingCounterColor);
         iconScroll = 0;
         draggingIconBar = false;
         iconBarDragOffset = 0;
@@ -701,6 +724,8 @@ public class CardLargeViewScreen extends LegacyScreen {
         counterEditorOpen = false;
         editingCounterKey = null;
         editingIconKey = "none";
+        editingCounterColor=0xFF0000;
+        if(counterColorControls!=null)counterColorControls.setColor(editingCounterColor);
         selectedCounterKey = null;
         if (counterNameField != null) counterNameField.setValue("");
 
@@ -784,7 +809,7 @@ public class CardLargeViewScreen extends LegacyScreen {
                 ctx.drawString(this.font, "â€”", ix + 2, ry + 3, 0xFF777777, false);
             } else {
                 ResourceLocation tex = ResourceLocation.fromNamespaceAndPath("mtgcard", "textures/gui/counters/" + iconKey + ".png");
-                drawIconFit(ctx, tex, ix, iy, HUD_ICON, HUD_ICON);
+                drawIconFit(ctx, com.spider.mtgcard.client.ui.CounterIconColors.recolored(tex,com.spider.mtgcard.util.CounterColorData.read(getMeta(stack),k)), ix, iy, HUD_ICON, HUD_ICON);
             }
 
             // number only
@@ -926,7 +951,7 @@ public class CardLargeViewScreen extends LegacyScreen {
             int listX = x;
             int listY = y;
             int listW = panelW - 20;
-            int editorReserve = 58 /*textfield+buttons*/ + 44 /*icon grid*/ + 8;
+            int editorReserve = 58 /*textfield+buttons*/ + 44 /*icon grid*/ + (height>=300?58:0) /*color controls*/ + 8;
             int listH = (panelY + panelH - 10) - listY - editorReserve;
             if (listH < CTR_ROW_H) listH = CTR_ROW_H;
 
@@ -1980,7 +2005,7 @@ public class CardLargeViewScreen extends LegacyScreen {
         int listW = panelW - 20;
 
         // Leave space at bottom for icon grid + textfield + buttons
-        int editorReserve = 58 /*textfield+buttons*/ + 44 /*icon grid*/ + 8;
+        int editorReserve = 58 /*textfield+buttons*/ + 44 /*icon grid*/ + (height>=300?58:0) /*color controls*/ + 8;
         int listH = (panelY + panelH - 10) - listY - editorReserve;
         if (listH < CTR_ROW_H) listH = CTR_ROW_H;
 
@@ -2033,7 +2058,7 @@ public class CardLargeViewScreen extends LegacyScreen {
                 // Intentionally blank: no icon is a valid counter style.
             } else {
                 ResourceLocation tex = ResourceLocation.fromNamespaceAndPath("mtgcard", "textures/gui/counters/" + iconKey + ".png");
-                drawIconFit(ctx, tex, iconX, iconY, iconSize, iconSize);
+                drawIconFit(ctx, com.spider.mtgcard.client.ui.CounterIconColors.recolored(tex,com.spider.mtgcard.util.CounterColorData.read(getMeta(stack),k)), iconX, iconY, iconSize, iconSize);
 
             }
 
@@ -2104,7 +2129,7 @@ public class CardLargeViewScreen extends LegacyScreen {
         int panelW = 190;
 
         int editorTopY = panelY + panelH - 58; // where your TextField starts
-        int iconTopY = editorTopY - 44;        // icon grid above text field
+        int iconTopY = editorTopY - 44 - (height>=300?58:0);        // icon grid above text field
 
         // ----- Icon grid rect -----
         int areaX = panelX + 10;
@@ -2173,7 +2198,7 @@ public class CardLargeViewScreen extends LegacyScreen {
                 int iw = cell - ICON_PAD * 2;
                 int ih = cell - ICON_PAD * 2;
 
-                drawIconFit(ctx, tex, ix, iy, iw, ih);
+                drawIconFit(ctx, com.spider.mtgcard.client.ui.CounterIconColors.recolored(tex,editingCounterColor), ix, iy, iw, ih);
             }
         }
 
@@ -2636,7 +2661,13 @@ public class CardLargeViewScreen extends LegacyScreen {
         }
     }
 
+    private void sendCounterColor(String key){
+        com.spider.mtgcard.util.CounterColorData.write(stack,key,editingCounterColor);
+        ClientPlayNetworking.send(new com.spider.mtgcard.net.CounterColorPackets.CardColor(handSlot,displayEntityId,new java.util.UUID(0L,0L),new java.util.UUID(0L,0L),key,editingCounterColor));
+    }
+
     private void sendCounterMetaUpdate(String key, String displayName, String iconKey) {
+        sendCounterColor(key);
         if (isDisplayMode()) {
             ClientPlayNetworking.send(new com.spider.mtgcard.net.payload.CardDisplayPayloads.DisplaySetCounterMetaC2S(displayEntityId, key, displayName, iconKey));
         } else {

@@ -221,6 +221,8 @@ public final class LifePointScreen extends LegacyScreen {
     // EDIT tab: color bar rects (used by drawEditAppearance)
     private Rect editPlayerBarRect = null;
     private Rect editLifeBarRect = null;
+    private Rect editIconBarRect = null;
+    private int draggingAppearanceSpectrum = -1;
 
     private static final int KEY_RED = 0xFF0000;
 
@@ -544,6 +546,8 @@ public final class LifePointScreen extends LegacyScreen {
         editSaveToWorldRect = null;
         editPlayerBarRect = null;
         editLifeBarRect = null;
+        editIconBarRect = null;
+        if(tab != Tab.EDIT) draggingAppearanceSpectrum=-1;
 
         // keep scroll sane
         lifeCounterScroll = Math.max(0, lifeCounterScroll);
@@ -1126,6 +1130,18 @@ public final class LifePointScreen extends LegacyScreen {
     // COUNTERS TAB
     // -------------------------------------------------------------------------
 
+    private int counterRgb(CompoundTag state,String key){
+        var colors = state.getCompound("CounterColors");
+        return colors.contains(key)?colors.getInt(key)&0xFFFFFF:0xFF0000;
+    }
+    private void pickCounterColor(int rgb){
+        var state=LifePointClientState.get(pos);
+        var colors=state.getCompound("CounterColors");
+        colors.putInt(counterKey,rgb&0xFFFFFF);
+        state.put("CounterColors",colors);
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.spider.mtgcard.net.CounterColorPackets.LifeColor(pos,counterKey,rgb));
+    }
+
     private void buildCountersTabWireframe(CompoundTag st, int x0, int y0, int w0, int h0) {
         var counters = st.getCompound("Counters");
 
@@ -1244,7 +1260,9 @@ public final class LifePointScreen extends LegacyScreen {
         }).bounds(resetX, resetY, 80, 18).build());
 
         // icon preview + picker
-        int prevY = resetY + 26;
+        new com.spider.mtgcard.client.ui.CounterColorControls(this::addRenderableWidget,font,
+                rightX+10,resetY+26,rightW-20,counterRgb(st,counterKey),this::pickCounterColor);
+        int prevY = resetY + 26 + com.spider.mtgcard.client.ui.CounterColorControls.HEIGHT;
         int prevH = 52;
         counterIconPreviewRect = new Rect(rightX + 10, prevY, rightW - 20, prevH);
 
@@ -1822,9 +1840,10 @@ public final class LifePointScreen extends LegacyScreen {
     private int texH(ResourceLocation id) { return texDims.getOrDefault(id, new int[]{16,16})[1]; }
 
     private void drawIcon(GuiGraphics ctx, ResourceLocation tex, int x, int y, int w, int h) {
-        cacheDims(tex);
-        int tw = texW(tex);
-        int th = texH(tex);
+        var source=com.spider.mtgcard.client.ui.CounterIconColors.sourceOf(tex);
+        cacheDims(source);
+        int tw = texW(source);
+        int th = texH(source);
         if (tw <= 0 || th <= 0) return;
 
         float scale = Math.min(w / (float) tw, h / (float) th);
@@ -2006,7 +2025,7 @@ public final class LifePointScreen extends LegacyScreen {
             else if (k.equals("experience")) iconKey = "experience";
             else iconKey = normalizeIconKey(icons.contains(k) ? NbtCompat.getString(icons, k, "none") : "none");
 
-            ResourceLocation tex = counterIconId(iconKey);
+            ResourceLocation tex = com.spider.mtgcard.client.ui.CounterIconColors.recolored(counterIconId(iconKey),counterRgb(st,k));
 
             Rect r = new Rect(x, y, boxSize, boxSize);
             lifeCounterRects.put(k, r);
@@ -2069,7 +2088,7 @@ public final class LifePointScreen extends LegacyScreen {
             int iconSz = 12;
             int ix = rx + 6;
             int iy = y + 3;
-            drawIcon(ctx, tex, ix, iy, iconSz, iconSz);
+            drawIcon(ctx, com.spider.mtgcard.client.ui.CounterIconColors.recolored(tex,counterRgb(st,k)), ix, iy, iconSz, iconSz);
 
             String label = (sel ? "ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â¶ " : "  ") + k + "   " + v;
             label = sanitizeUiText(label);
@@ -2120,7 +2139,7 @@ public final class LifePointScreen extends LegacyScreen {
         int size = Math.min(p.h - 10, 40);
         int ix = p.x + 10;
         int iy = p.y + (p.h - size) / 2;
-        drawIcon(ctx, tex, ix, iy, size, size);
+        drawIcon(ctx, com.spider.mtgcard.client.ui.CounterIconColors.recolored(tex,counterRgb(st,ck)), ix, iy, size, size);
 
         ctx.drawString(font, Component.literal("Selected: " + iconKey), ix + size + 10, p.y + (p.h / 2) - 4, 0xFFB0B0B0);
 
@@ -2172,7 +2191,7 @@ public final class LifePointScreen extends LegacyScreen {
             ctx.fill(rr.x, rr.y, rr.x + rr.w, rr.y + rr.h, bg);
             ctx.fill(rr.x, rr.y, rr.x + rr.w, rr.y + 1, 0xFF2C2C2C);
 
-            drawIcon(ctx, counterIconId(key), rr.x + 3, rr.y + 3, rr.w - 6, rr.h - 6);
+            drawIcon(ctx, com.spider.mtgcard.client.ui.CounterIconColors.recolored(counterIconId(key),counterRgb(st,ck)), rr.x + 3, rr.y + 3, rr.w - 6, rr.h - 6);
         }
 
         ctx.disableScissor();
@@ -2556,14 +2575,10 @@ public final class LifePointScreen extends LegacyScreen {
         }
         y += 18 + 6;
 
-        // player color bar
+        // The same spectrum used by the counter color picker.
         Rect playerBar = new Rect(innerX, y, innerW, 14);
         editPlayerBarRect = playerBar;
-        ctx.fill(playerBar.x, playerBar.y, playerBar.x + playerBar.w, playerBar.y + playerBar.h, 0xFF101010);
-        ctx.fill(playerBar.x, playerBar.y, playerBar.x + playerBar.w, playerBar.y + 1, 0xFF2C2C2C);
-        ctx.fill(playerBar.x, playerBar.y + playerBar.h - 1, playerBar.x + playerBar.w, playerBar.y + playerBar.h, 0xFF2C2C2C);
-        int pc = 0xFF000000 | (editPlayerColor & 0xFFFFFF);
-        ctx.fill(playerBar.x + 2, playerBar.y + 2, playerBar.x + playerBar.w - 2, playerBar.y + playerBar.h - 2, pc);
+        com.spider.mtgcard.client.ui.ColorSpectrum.draw(ctx,playerBar.x,playerBar.y,playerBar.w,playerBar.h);
 
         y += 14 + 12; // bar + spacing
 
@@ -2590,14 +2605,10 @@ public final class LifePointScreen extends LegacyScreen {
         }
         y += 18 + 6;
 
-        // life color bar
+        // The same spectrum used by the counter color picker.
         Rect lifeBar = new Rect(innerX, y, innerW, 14);
         editLifeBarRect = lifeBar;
-        ctx.fill(lifeBar.x, lifeBar.y, lifeBar.x + lifeBar.w, lifeBar.y + lifeBar.h, 0xFF101010);
-        ctx.fill(lifeBar.x, lifeBar.y, lifeBar.x + lifeBar.w, lifeBar.y + 1, 0xFF2C2C2C);
-        ctx.fill(lifeBar.x, lifeBar.y + lifeBar.h - 1, lifeBar.x + lifeBar.w, lifeBar.y + lifeBar.h, 0xFF2C2C2C);
-        int lc = 0xFF000000 | (editLifeColor & 0xFFFFFF);
-        ctx.fill(lifeBar.x + 2, lifeBar.y + 2, lifeBar.x + lifeBar.w - 2, lifeBar.y + lifeBar.h - 2, lc);
+        com.spider.mtgcard.client.ui.ColorSpectrum.draw(ctx,lifeBar.x,lifeBar.y,lifeBar.w,lifeBar.h);
 
         y += 14 + 10;
 
@@ -2659,7 +2670,10 @@ public final class LifePointScreen extends LegacyScreen {
             editIconHexField.visible = inView;
             if (!inView && this.getFocused() == editIconHexField) this.setFocused(null);
         }
-        y += 18 + 10;
+        y += 18 + 6;
+        editIconBarRect = new Rect(innerX,y,innerW,14);
+        com.spider.mtgcard.client.ui.ColorSpectrum.draw(ctx,innerX,y,innerW,14);
+        y += 14 + 10;
 
         // Icon grid viewport (scrolls INSIDE itself; keep it independent)
         int vpH = 160;
@@ -2861,6 +2875,10 @@ public final class LifePointScreen extends LegacyScreen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
+        if(draggingAppearanceSpectrum>=0 && tab==Tab.EDIT && click.button()==0) {
+            if(ptIn(editAppearanceVp,click.x(),click.y())) pickAppearanceSpectrum(draggingAppearanceSpectrum,click.x());
+            return true;
+        }
         if (draggingScroll != null && click.button() == 0) {
             Rect track = scrollTrackRects.get(draggingScroll);
             Rect vp = getViewportFor(draggingScroll);
@@ -2881,6 +2899,7 @@ public final class LifePointScreen extends LegacyScreen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
+        draggingAppearanceSpectrum=-1;
         if (click.button() == 0) draggingScroll = null;
         return super.mouseReleased(click);
     }
@@ -3307,6 +3326,17 @@ public final class LifePointScreen extends LegacyScreen {
         return String.format("#%06X", rgb);
     }
 
+    private void pickAppearanceSpectrum(int which,double mouseX) {
+        Rect[] bars={editPlayerBarRect,editLifeBarRect,editIconBarRect};
+        EditBox[] fields={editPlayerHexField,editLifeHexField,editIconHexField};
+        if(which<0 || which>=bars.length || bars[which]==null || fields[which]==null) return;
+        Rect bar=bars[which];
+        int rgb=com.spider.mtgcard.client.ui.ColorSpectrum.colorAt(mouseX,bar.x,bar.w);
+        // Existing responders update the preview, persist the value, and synchronize it to the server.
+        fields[which].setValue(String.format("#%06X",rgb));
+        fields[which].moveCursorToEnd(false);
+    }
+
     private void onHexFieldChanged(EditBox field, boolean forPlayer, String raw) {
         if (settingHexProgrammatically) return;
         if (field == null) return;
@@ -3513,6 +3543,14 @@ public final class LifePointScreen extends LegacyScreen {
 
         // --- EDIT: click interactions ---
         if (tab == Tab.EDIT && button == 0) {
+            if(ptIn(editAppearanceVp,mouseX,mouseY)) {
+                Rect[] bars={editPlayerBarRect,editLifeBarRect,editIconBarRect};
+                for(int i=0;i<bars.length;i++) if(ptIn(bars[i],mouseX,mouseY)) {
+                    draggingAppearanceSpectrum=i;
+                    pickAppearanceSpectrum(i,mouseX);
+                    return true;
+                }
+            }
             // Preset list clicks ONLY inside list viewport
             if (editPresetListVp != null && ptIn(editPresetListVp, mouseX, mouseY)) {
                 for (var e : editPresetRowRects.entrySet()) {

@@ -49,6 +49,8 @@ public final class MtgcardNeoForgeClient {
         NeoForge.EVENT_BUS.addListener(MtgcardNeoForgeClient::addLoomButtons);
         NeoForge.EVENT_BUS.addListener(CardPeekHud::render);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) -> {
+            ScryfallInfoManager.clearSession();
+            com.spider.mtgcard.client.ui.CounterIconColors.clear();
             CardArtManager.clearRequestState();
             CardArtManager.clearMemoryTextures();
         });
