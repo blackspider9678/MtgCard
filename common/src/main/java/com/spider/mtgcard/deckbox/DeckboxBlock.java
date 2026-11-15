@@ -185,7 +185,7 @@ public class DeckboxBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         return 0;
     }
 
-    /* ---------------- Use (dye or open) ---------------- */
+    /* ---------------- Open ---------------- */
 
     @Override
     public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos,
@@ -222,7 +222,7 @@ public class DeckboxBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                 deckbox.ensureStorageId();
                 deckbox.persistExternalRecord();
             }
-            if (!world.isClientSide() && player.preventsBlockDrops() && !deckbox.isEmpty()) {
+            if (!world.isClientSide() && player.preventsBlockDrops()) {
                 ItemStack drop = createDeckboxDrop(deckbox);
                 ItemEntity itemEntity = new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
                 itemEntity.setDefaultPickUpDelay();
@@ -277,6 +277,8 @@ public class DeckboxBlock extends BaseEntityBlock implements SimpleWaterloggedBl
                     } catch (IllegalArgumentException ignored) {
                         deckbox.ensureStorageId();
                     }
+                    // Load cards first: setting tint also persists the external record.
+                    deckbox.setRgbTint(tag.getIntOr(ITEM_TINT_KEY, 0xFFFFFF));
                 } else if (tag != null && tag.contains(LEGACY_BLOCK_ENTITY_TAG)) {
                     var beTagOpt = tag.getCompound(LEGACY_BLOCK_ENTITY_TAG);
                     if (beTagOpt.isPresent()) {

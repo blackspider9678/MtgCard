@@ -56,17 +56,9 @@ public final class DeckboxChapter extends BasicGuideChapter {
                         Component.translatable("guide.mtgcard.deckbox.b_quick_move_blocked")
                 )),
 
-                new GuideSection.Heading(Component.translatable("guide.mtgcard.deckbox.h_tinting")),
-                new GuideSection.Bullets(List.of(
-                        Component.translatable("guide.mtgcard.deckbox.b_dye_any_hand"),
-                        Component.translatable("guide.mtgcard.deckbox.b_consumes_dye"),
-                        Component.translatable("guide.mtgcard.deckbox.b_tint_bar")
-                )),
-
                 new GuideSection.Heading(Component.translatable("guide.mtgcard.deckbox.h_drops")),
                 new GuideSection.Bullets(List.of(
                         Component.translatable("guide.mtgcard.deckbox.b_keeps_contents"),
-                        Component.translatable("guide.mtgcard.deckbox.b_picks_up_tint"),
                         Component.translatable("guide.mtgcard.deckbox.b_creative_break")
                 )),
 
