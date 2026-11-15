@@ -1,0 +1,37 @@
+allprojects {
+    if (path != ':fabric') return
+    afterEvaluate {
+        sourceSets.main.java.srcDir rootProject.file('tests/deckbox/java')
+        tasks.named('processResources') {
+            doLast {
+                def metadata = new File(destinationDir, 'fabric.mod.json')
+                def json = new groovy.json.JsonSlurper().parse(metadata)
+                json.entrypoints.main.add('DeckboxRoundTripChecks')
+                metadata.text = groovy.json.JsonOutput.toJson(json)
+            }
+        }
+        tasks.named('runServer') {
+            doFirst {
+                def run = rootProject.file('tests/deckbox/run')
+                run.mkdirs()
+                new File(run, 'eula.txt').text = 'eula=true\n'
+                if (!new File(run, 'server.properties').exists()) {
+                    new File(run, 'server.properties').text = 'online-mode=false\nserver-ip=127.0.0.1\nserver-port=25587\nspawn-protection=0\nview-distance=2\nsimulation-distance=2\nmax-tick-time=-1\n'
+                }
+                new File(run, 'result.txt').delete()
+            }
+            doLast {
+                def result = rootProject.file('tests/deckbox/run/result.txt')
+                if (!result.exists() || !result.text.startsWith('PASS ')) {
+                    throw new GradleException(result.exists() ? result.text : 'Deckbox checks produced no result')
+                }
+                println result.text
+            }
+        }
+        loom.runs.server {
+            runDir '../tests/deckbox/run'
+            if (project.hasProperty('deckboxQuickChecks')) property 'deckbox.quickChecks', 'true'
+            programArg '--nogui'
+        }
+    }
+}

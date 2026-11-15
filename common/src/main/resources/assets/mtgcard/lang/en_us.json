@@ -333,14 +333,8 @@
   "guide.mtgcard.deckbox.b_quick_move_bundle": "Shift-clicking a bundle inserts it into the bundle slot.",
   "guide.mtgcard.deckbox.b_quick_move_blocked": "Non-card items (and non-bundles) are blocked from inserting.",
 
-  "guide.mtgcard.deckbox.h_tinting": "Dye tinting",
-  "guide.mtgcard.deckbox.b_dye_any_hand": "Use a dye on the Deckbox to change its tint (checks both hands).",
-  "guide.mtgcard.deckbox.b_consumes_dye": "Dye is consumed unless you are in Creative mode.",
-  "guide.mtgcard.deckbox.b_tint_bar": "The Deckbox UI shows a small tinted accent bar matching the current color.",
-
   "guide.mtgcard.deckbox.h_drops": "Breaking & drops",
   "guide.mtgcard.deckbox.b_keeps_contents": "When broken, the Deckbox drops as an item that keeps its contents inside.",
-  "guide.mtgcard.deckbox.b_picks_up_tint": "Tint color is saved and restored when placed again.",
   "guide.mtgcard.deckbox.b_creative_break": "Breaking in Creative still produces a single saved Deckbox item (prevents spilling/duplication).",
 
   "guide.mtgcard.deckbox.h_redstone": "Redstone & automation",
