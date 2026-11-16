@@ -558,13 +558,17 @@ public class DeckControlBlockEntity extends BlockEntity implements ExtendedMenuP
     }
 
     public void millTop(int n) {
-        if (level == null || level.isClientSide()) return;
+        millTopWithResult(n);
+    }
+
+    public List<ItemStack> millTopWithResult(int n) {
+        if (level == null || level.isClientSide()) return List.of();
         DeckboxBlockEntity db = findOrLinkDeckbox();
-        if (db == null) return;
+        if (db == null) return List.of();
 
         ensureLinkedAndBuilt();
         n = Math.min(Math.max(1, n), libraryOrder.size());
-        if (n <= 0) return;
+        if (n <= 0) return List.of();
 
         Direction facing = getBlockState().getValue(DeckControlBlock.FACING);
 
@@ -586,6 +590,8 @@ public class DeckControlBlockEntity extends BlockEntity implements ExtendedMenuP
             if (!removed.isEmpty()) removedStacks.add(removed);
         }
 
+        List<ItemStack> milled = removedStacks.stream().map(ItemStack::copy).toList();
+
         // Try adjacent graveyard first, leftover ejects out the back
         if (!removedStacks.isEmpty()) {
             var gbe = findAdjacentGraveyard(level, this.worldPosition);
@@ -601,6 +607,7 @@ public class DeckControlBlockEntity extends BlockEntity implements ExtendedMenuP
         db.sync();
         setChanged();
         syncSelf();
+        return milled;
     }
 
     /** Insert 1 card item from player's inventory into library at indexFromTop (0..size). */

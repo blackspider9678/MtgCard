@@ -45,7 +45,7 @@ public final class DeckControlActionRegistry {
         register(numbered(TcgGameRegistry.MTG, MTG_PEEK, Component.literal("Peek N"), 1, 1, 31, 50,
                 ctx -> ctx.sendOverlay(DeckControlPackets.OverlayKind.REVEAL, ctx.value())));
         register(numbered(TcgGameRegistry.MTG, MTG_MILL, Component.literal("Mill"), 1, 1, 99, 60,
-                ctx -> ctx.deckControl().millTop(ctx.value())));
+                ctx -> DeckControlPackets.millAndShow(ctx.player(), ctx.deckControl(), ctx.value())));
         register(selectedCard(TcgGameRegistry.MTG, MTG_CASCADE, Component.literal("Start Cascade"), 70,
                 ctx -> {
                     ItemStack selected = ctx.selectedPlayerStack();
