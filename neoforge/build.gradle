@@ -144,3 +144,14 @@ publishing {
         }
     }
 }
+
+// IntelliJ's delegated Application runner creates its own JavaExec task and bypasses runClient/runServer.
+// Resolve preparation lazily, after the IDE has supplied the launch arguments.
+tasks.withType(JavaExec).configureEach {
+    if (name == 'net.neoforged.devlaunch.Main.main()') {
+        dependsOn {
+            def serverLaunch = jvmArgs.any { it.contains('serverRunVmArgs.txt') }
+            tasks.named(serverLaunch ? 'prepareServerRun' : 'prepareClientRun')
+        }
+    }
+}
