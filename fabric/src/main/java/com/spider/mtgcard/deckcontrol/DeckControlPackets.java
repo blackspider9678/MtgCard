@@ -18,6 +18,13 @@ import java.util.List;
 public final class DeckControlPackets {
 
     // -------------------- C2S: Simple actions --------------------
+
+    /** Mill once on the server, then display only the cards that were actually removed. */
+    public static void millAndShow(ServerPlayer player, DeckControlBlockEntity dc, int requestedCount) {
+        List<ItemStack> cards = dc.millTopWithResult(Math.min(99, Math.max(1, requestedCount)));
+        ServerPlayNetworking.send(player, new OverlayS2C(dc.getBlockPos(), OverlayKind.MILL.ordinal(), cards.size(), cards));
+    }
+
     public enum Action {
         DRAW,
         SHUFFLE,
@@ -46,7 +53,8 @@ public final class DeckControlPackets {
         SCRY,
         SURVEIL,
         SHUFFLE_GRAVEYARD_TO_LIBRARY,
-        RESET_DECK
+        RESET_DECK,
+        MILL
     }
 
     public record ActionC2S(BlockPos pos, int actionOrdinal, int a, int b) implements CustomPacketPayload {
@@ -187,7 +195,7 @@ public final class DeckControlPackets {
                         case DRAW -> dc.drawTopAndEject();
                         case SHUFFLE -> dc.shuffle();
                         case TOGGLE_PEEK -> dc.setPeekActive(payload.a() != 0);
-                        case MILL_N -> dc.millTop(Math.max(1, payload.a()));
+                        case MILL_N -> millAndShow(sp, dc, payload.a());
 
                         case SHUFFLE_GRAVEYARD_TO_LIBRARY -> dc.shuffleGraveyardIntoLibrary(sp);
                         case RESET_DECK -> dc.resetDeck(sp);

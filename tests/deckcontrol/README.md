@@ -1,0 +1,1 @@
+Run `python tests/deckcontrol/mill_check.py` to exercise the actual server mill method with stand-in inventories. Checks cover card order, snapshots surviving graveyard consumption, short and empty libraries, partial removals, missing deckboxes and fallback ejection.

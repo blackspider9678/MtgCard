@@ -119,6 +119,9 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
     private DeckControlPackets.OverlayKind overlayKind = null;
     private int overlayN = 0;
     private List<ItemStack> overlayCards = List.of();
+    private int overlayPage = 0;
+    private int overlayPageSize = 1;
+    private Button btnOverlayPrevious, btnOverlayNext;
 
     // For scry/surveil selection
     // SCRY: bit=1 means KEEP ON TOP
@@ -362,6 +365,13 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         );
         btnOverlayConfirm.visible = false;
 
+        btnOverlayPrevious = addOverlay(Button.builder(Component.literal("<"), b -> overlayPage = Math.max(0, overlayPage - 1))
+                .bounds(left, top, 20, BTN_H).build());
+        btnOverlayNext = addOverlay(Button.builder(Component.literal(">"), b -> overlayPage++)
+                .bounds(left, top, 20, BTN_H).build());
+        btnOverlayPrevious.visible = false;
+        btnOverlayNext.visible = false;
+
         btnOverlayDone = addOverlay(Button.builder(Component.literal("Done"), b -> overlay = OverlayMode.NONE)
                 .bounds(left + PAD + 168, top + PAD + 118, 56, BTN_H).build());
         btnOverlayDone.visible = false;
@@ -446,6 +456,8 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             if (btnPlacePlus != null)       btnPlacePlus.active = !placeBottom && placeFromTop < 99;
         }
         if (btnOverlayConfirm != null)      btnOverlayConfirm.visible      = (overlay == OverlayMode.SCRY || overlay == OverlayMode.SURVEIL);
+        if (btnOverlayPrevious != null) btnOverlayPrevious.visible = overlay == OverlayMode.REVEAL_N;
+        if (btnOverlayNext != null) btnOverlayNext.visible = overlay == OverlayMode.REVEAL_N;
         if (btnOverlayDone != null)         btnOverlayDone.visible         = (overlay == OverlayMode.REVEAL_N);
 
         if (overlayCancel != null)          overlayCancel.visible = modal;
@@ -483,13 +495,15 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             btnOverlayPlaceConfirm.render(ctx, mouseX, mouseY, delta);
             if (btnOverlayConfirm != null && btnOverlayConfirm.visible)
             btnOverlayConfirm.render(ctx, mouseX, mouseY, delta);
+            if (btnOverlayPrevious != null && btnOverlayPrevious.visible) btnOverlayPrevious.render(ctx, mouseX, mouseY, delta);
+            if (btnOverlayNext != null && btnOverlayNext.visible) btnOverlayNext.render(ctx, mouseX, mouseY, delta);
             if (btnOverlayDone != null && btnOverlayDone.visible)
             btnOverlayDone.render(ctx, mouseX, mouseY, delta);
 
         } else {
             // Draw the "x#" counts on the main screen (text only)
             drawMainCounts(ctx);
-            // Draw "Click card to select" hint under the bottom row
+            // Draw the inventory selection hint under the action buttons
             drawMainHint(ctx);
         }
 
@@ -565,7 +579,8 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         Component hint = Component.literal("Click a card in your inventory to select");
         int w = font.width(hint);
         int x = controlsX + (controlsW - w) / 2;
-        ctx.drawString(font, hint, x, rowY, 0xFFB0B0B0, false);
+        ctx.drawString(font, hint, x, mainHintY, 0xFFB0B0B0, false);
+
     }
 
     @Override
@@ -624,12 +639,20 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             ctx.drawString(font, Component.literal("MV: " + info.mv()), selX + 6, infoY + 12, 0xFFCFCFCF, false);
         } else {
             ctx.drawString(font, Component.literal("(none)"), selX + 6, infoY, 0xFFCFCFCF, false);
-            ctx.drawString(font, Component.literal("Click card to select"), selX + 6, infoY + 12, 0xFFB0B0B0, false);
         }
 
         // Footer separator above inventory (keep your existing bar if you like)
         int invTop = top + (this.imageHeight - 94); // matches playerInventoryTitleY logic
         ctx.fill(left + PAD, invTop - 6, left + imageWidth - PAD, invTop - 5, 0x80383838);
+
+        // Follow the menu's actual slot positions for the inventory and hotbar.
+        for (Slot slot : menu.slots) {
+            if (!menu.isPlayerInventorySlot(slot)) continue;
+            int x = left + slot.x - 1;
+            int y = top + slot.y - 1;
+            ctx.fill(x, y, x + 18, y + 18, 0xFF555555);
+            ctx.fill(x + 1, y + 1, x + 17, y + 17, 0xFF1A1A1A);
+        }
     }
 
     @Override
@@ -794,6 +817,14 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
 
             // also allow hover over the big chosen hit preview (uses same box size as you draw)
             // (optional – if you want it, say so and I’ll wire exact coords too)
+        }
+        if (overlay == OverlayMode.REVEAL_N && hoverTopCols > 0) {
+            int row = (mouseY - hoverTopY) / (OVER_CARD_H + 10);
+            int first = overlayPage * overlayPageSize + row * hoverTopCols;
+            int end = Math.min(first + hoverTopCols, overlayCards.size());
+            if (mouseY < hoverTopY || row < 0 || row * hoverTopCols >= overlayPageSize || first >= end) return ItemStack.EMPTY;
+            ItemStack top = hoverRowDirect(mouseX, mouseY, hoverTopX, hoverTopY + row * (OVER_CARD_H + 10), hoverTopCols, overlayCards.subList(first, end));
+            if (!top.isEmpty()) return top;
         }
         // 3) SCRY/SURVEIL overlay: your cached rows (ONLY when overlay is open)
         if (overlay == OverlayMode.SCRY || overlay == OverlayMode.SURVEIL) {
@@ -1232,6 +1263,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         this.overlayKind = DeckControlPackets.OverlayKind.values()[payload.kindOrdinal()];
         this.overlayN = payload.n();
         this.overlayCards = payload.cards();
+        this.overlayPage = 0;
 
         // reset selection system
         this.bitmask = 0;
@@ -1246,7 +1278,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         dragFromPos = -1;
 
         switch (overlayKind) {
-            case REVEAL -> this.overlay = OverlayMode.REVEAL_N;
+            case REVEAL, MILL -> this.overlay = OverlayMode.REVEAL_N;
             case SCRY -> this.overlay = OverlayMode.SCRY;
             case SURVEIL -> this.overlay = OverlayMode.SURVEIL;
         }
@@ -1819,10 +1851,12 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         ctx.fill(ox + 1, oy + 1, ox + ow - 1, oy + oh - 1, 0xDD202020);
 
         ctx.drawString(font,
-                Component.literal("Resolving: Peek (" + overlayN + ")"),
+                Component.literal((overlayKind == DeckControlPackets.OverlayKind.MILL ? "Milled cards (" : "Resolving: Peek (") + overlayN + ")"),
                 ox + 8, oy + 8, 0xFFFFFFFF, false);
         ctx.drawString(font,
-                Component.literal("Private view — only you can see these."),
+                Component.literal(overlayKind == DeckControlPackets.OverlayKind.MILL
+                        ? (overlayN == 0 ? "No cards were milled." : "These cards have been milled.")
+                        : "Private view — only you can see these."),
                 ox + 8, oy + 22, 0xFFCFCFCF, false);
 
         int startX = ox + 10;
@@ -1831,6 +1865,21 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         int availW = ow - 20;
         int cellW = OVER_CARD_W + OVER_GAP;
         int cols = Math.max(1, availW / cellW);
+
+        int rows = Math.max(1, (btnY - 8 - startY + 10) / (OVER_CARD_H + 10));
+        overlayPageSize = cols * rows;
+        int pages = Math.max(1, (overlayCards.size() + overlayPageSize - 1) / overlayPageSize);
+        overlayPage = clamp(overlayPage, 0, pages - 1);
+        int pageStart = overlayPage * overlayPageSize;
+        btnOverlayPrevious.setX(ox + 10);
+        btnOverlayPrevious.setY(btnY);
+        btnOverlayPrevious.visible = pages > 1;
+        btnOverlayPrevious.active = overlayPage > 0;
+        btnOverlayNext.setX(ox + 36);
+        btnOverlayNext.setY(btnY);
+        btnOverlayNext.visible = pages > 1;
+        btnOverlayNext.active = overlayPage + 1 < pages;
+        if (pages > 1) ctx.drawString(font, Component.literal((overlayPage + 1) + "/" + pages), ox + 62, btnY + 5, 0xFFFFFFFF, false);
 
         // hover-preview cache for this overlay row
         hoverTopX = startX;
@@ -1842,7 +1891,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         // clip so cards never render outside the panel
         ctx.enableScissor(ox, oy, ox + ow, oy + oh);
 
-        int shown = Math.min(overlayN, overlayCards.size());
+        int shown = Math.min(overlayPageSize, overlayCards.size() - pageStart);
         for (int i = 0; i < shown; i++) {
             int col = i % cols;
             int row = i / cols;
@@ -1856,7 +1905,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             ctx.fill(cx, cy, cx + OVER_CARD_W, cy + OVER_CARD_H, 0xFF2A2A2A);
             ctx.fill(cx + 1, cy + 1, cx + OVER_CARD_W - 1, cy + OVER_CARD_H - 1, 0xFF111111);
 
-            ItemStack st = overlayCards.get(i);
+            ItemStack st = overlayCards.get(pageStart + i);
             if (st == null || st.isEmpty()) drawCardBackFit(ctx, cx + 1, cy + 1, OVER_CARD_W - 2, OVER_CARD_H - 2);
             else drawCardArtFit(ctx, st, cx + 1, cy + 1, OVER_CARD_W - 2, OVER_CARD_H - 2);
 
@@ -1885,7 +1934,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
             overlayCancel.setX(cancelX);
             overlayCancel.setY(btnY);
             overlayCancel.setWidth(btnW);
-            overlayCancel.visible = true;
+            overlayCancel.visible = overlayKind != DeckControlPackets.OverlayKind.MILL;
             overlayCancel.active = true;
         }
     }
