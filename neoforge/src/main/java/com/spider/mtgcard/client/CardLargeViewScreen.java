@@ -431,7 +431,7 @@ public class CardLargeViewScreen extends LegacyScreen {
     }
 
     private static String prettyLegality(String status) {
-        if (status == null) return "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+        if (status == null) return "\u2014";
         return switch (status) {
             case "legal" -> "Legal";
             case "restricted" -> "Restricted";
@@ -803,7 +803,7 @@ public class CardLargeViewScreen extends LegacyScreen {
             int iy = ry + (HUD_ROW_H - HUD_ICON) / 2;
 
             if (iconKey == null || iconKey.equals("none")) {
-                ctx.drawString(this.font, "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â", ix + 2, ry + 3, 0xFF777777, false);
+                ctx.drawString(this.font, "\u2014", ix + 2, ry + 3, 0xFF777777, false);
             } else {
                 ResourceLocation tex = ResourceLocation.fromNamespaceAndPath("mtgcard", "textures/gui/counters/" + iconKey + ".png");
                 drawIconFit(ctx, com.spider.mtgcard.client.ui.CounterIconColors.recolored(tex,com.spider.mtgcard.util.CounterColorData.read(getMeta(stack),k)), ix, iy, HUD_ICON, HUD_ICON);
@@ -1711,7 +1711,7 @@ public class CardLargeViewScreen extends LegacyScreen {
         ctx.fill(bx - 1, by - 1, bx + FLIP_SIZE + 1, by + FLIP_SIZE + 1, border);
         ctx.fill(bx, by, bx + FLIP_SIZE, by + FLIP_SIZE, bg);
 
-        String glyph = (faceIndex == 0) ? "ÃƒÂ¢Ã¢â‚¬Â Ã‚Â»" : "ÃƒÂ¢Ã¢â‚¬Â Ã‚Âº";
+        String glyph = (faceIndex == 0) ? "\u21BB" : "\u21BA";
         float scale = 2.6f;
 
         int tw = this.font.width(glyph);
@@ -1750,7 +1750,7 @@ public class CardLargeViewScreen extends LegacyScreen {
         ctx.fill(bx - 1, by - 1, bx + FLIP_SIZE + 1, by + FLIP_SIZE + 1, border);
         ctx.fill(bx, by, bx + FLIP_SIZE, by + FLIP_SIZE, bg);
 
-        String glyph = "ÃƒÂ¢Ã…Â¸Ã‚Â³";
+        String glyph = "\u27F3";
         float scale = 2.4f;
 
         int tw = this.font.width(glyph);
@@ -1767,7 +1767,7 @@ public class CardLargeViewScreen extends LegacyScreen {
         m.popPose();
 
         if (hover) {
-            ctx.renderTooltip(this.font, Component.literal("Rotate 90Ãƒâ€šÃ‚Â° (E)"), mouseX, mouseY);
+            ctx.renderTooltip(this.font, Component.literal("Rotate 90\u00B0 (E)"), mouseX, mouseY);
         }
     }
 
@@ -1820,17 +1820,17 @@ public class CardLargeViewScreen extends LegacyScreen {
         CompoundTag meta = getMeta(stack);
 
         String name = NbtCompat.getString(meta, "name", "Unknown Card");
-        String set = NbtCompat.getString(meta, "set", "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â").toUpperCase();
-        String rarity = NbtCompat.getString(meta, "rarity", "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â");
-        String typeLine = NbtCompat.getString(meta, "type_line", "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â");
-        String collector = NbtCompat.getString(meta, "collector_number", "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â");
+        String set = NbtCompat.getString(meta, "set", "\u2014").toUpperCase();
+        String rarity = NbtCompat.getString(meta, "rarity", "\u2014");
+        String typeLine = NbtCompat.getString(meta, "type_line", "\u2014");
+        String collector = NbtCompat.getString(meta, "collector_number", "\u2014");
 
         // Name (trim if too wide)
         name = trimToWidth(name, panelW - 20);
         ctx.drawString(this.font, Component.literal(name), x, y, 0xFFFFFFFF);
         y += 12;
 
-        String sub = set + " ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ " + rarity + " ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ #" + collector;
+        String sub = set + " \u2022 " + rarity + " \u2022 #" + collector;
         sub = trimToWidth(sub, panelW - 20);
         ctx.drawString(this.font, Component.literal(sub), x, y, 0xFFAAAAAA);
         y += 12;
@@ -1905,8 +1905,8 @@ public class CardLargeViewScreen extends LegacyScreen {
             y = drawKv(ctx, x, y, "USD Foil", "$" + e.usdFoil, usdFoilCol, 0xFFFFFFFF);
             y = drawKv(ctx, x, y, "USD Etched", "$" + e.usdEtched, usdEtchedCol, 0xFFFFFFFF);
 
-            y = drawKv(ctx, x, y, "EUR", "ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬" + e.eur, eurCol, 0xFFFFFFFF);
-            y = drawKv(ctx, x, y, "EUR Foil", "ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬" + e.eurFoil, eurFoilCol, 0xFFFFFFFF);
+            y = drawKv(ctx, x, y, "EUR", "\u20AC" + e.eur, eurCol, 0xFFFFFFFF);
+            y = drawKv(ctx, x, y, "EUR Foil", "\u20AC" + e.eurFoil, eurFoilCol, 0xFFFFFFFF);
 
             y = drawKv(ctx, x, y, "TIX", e.tix, tixCol, 0xFFFFFFFF);
 
@@ -2094,7 +2094,7 @@ public class CardLargeViewScreen extends LegacyScreen {
 
             if (hover) {
                 ctx.renderTooltip(this.font,
-                        Component.literal("Scroll: +/- 1  ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢  Shift+Scroll: +/- 5  ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢  Click: select"),
+                        Component.literal("Scroll: +/- 1  \u2022  Shift+Scroll: +/- 5  \u2022  Click: select"),
                         mouseX, mouseY);
             }
         }
@@ -2390,8 +2390,8 @@ public class CardLargeViewScreen extends LegacyScreen {
     private int drawKv(GuiGraphics ctx, int x, int y, String k, String v, int keyColor, int valueColor) {
         k = sanitizeUiText(k);
         v = sanitizeUiText(v);
-        if (v == null) v = "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
-        if (v.endsWith("ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â")) v = "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+        if (v == null) v = "\u2014";
+        if (v.endsWith("\u2014")) v = "\u2014";
         ctx.drawString(this.font, k + ":", x, y, keyColor, false);
         ctx.drawString(this.font, v, x + 88, y, valueColor, false);
         return y + 12;
@@ -2441,13 +2441,13 @@ public class CardLargeViewScreen extends LegacyScreen {
     private static boolean isValidPrice(String s) {
         if (s == null) return false;
         String t = s.trim();
-        return !(t.isEmpty() || t.equals("-") || t.equals("ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"));
+        return !(t.isEmpty() || t.equals("-") || t.equals("\u2014"));
     }
 
     private static int roundPriceToWhole(String price) {
         if (price == null) return 0;
         String s = price.trim();
-        if (s.isEmpty() || s.equals("ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â")) return 0;
+        if (s.isEmpty() || s.equals("\u2014")) return 0;
 
         try {
             double v = Double.parseDouble(s);
@@ -2480,7 +2480,7 @@ public class CardLargeViewScreen extends LegacyScreen {
     }
 
     private static String prettyFormatName(String key) {
-        if (key == null || key.isBlank()) return "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+        if (key == null || key.isBlank()) return "\u2014";
         // Scryfall keys are like "paupercommander" or "oldschool" or "standardbrawl" or "future"
         // Make them readable: split underscores if present; otherwise title-case.
         String s = key.trim().replace('_', ' ');
@@ -2488,7 +2488,7 @@ public class CardLargeViewScreen extends LegacyScreen {
     }
 
     private static String toTitle(String s) {
-        if (s == null) return "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+        if (s == null) return "\u2014";
         String[] parts = s.split("\\s+");
         StringBuilder out = new StringBuilder();
         for (String p : parts) {
@@ -2497,7 +2497,7 @@ public class CardLargeViewScreen extends LegacyScreen {
             out.append(Character.toUpperCase(p.charAt(0)));
             if (p.length() > 1) out.append(p.substring(1));
         }
-        return out.isEmpty() ? "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â" : out.toString();
+        return out.isEmpty() ? "\u2014" : out.toString();
     }
 
     // Keep common formats near the top, then everything else
@@ -2558,7 +2558,7 @@ public class CardLargeViewScreen extends LegacyScreen {
 
     private String trimToWidth(String s, int maxPx) {
         s = sanitizeUiText(s);
-        if (s == null) return "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â";
+        if (s == null) return "\u2014";
         if (this.font.width(s) <= maxPx) return s;
 
         String ell = "...";

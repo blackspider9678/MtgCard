@@ -1217,7 +1217,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
             line1 = "Creating cards: " + cardsDone + "/" + uploadTotalCards;
             if (uploadsRunning) {
                 String eta = uploadEtaText();
-                line2 = eta.isEmpty() ? "Please keep screen open" : ("Please keep screen open Ã¢â‚¬Â¢ " + eta);
+                line2 = eta.isEmpty() ? "Please keep screen open" : ("Please keep screen open \u2022 " + eta);
             } else {
                 line2 = uploadLine2;
             }
@@ -1328,7 +1328,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                     boolean asFront = (linkPendingMode == LinkMode.LINK_AS_FRONT);
                     linkWith(selected, entryIndex, asFront);
                     toast("Linked " + safeName(entries.get(selected)) + " (" + (asFront ? "FRONT" : "BACK")
-                            + ") Ã¢â€ â€ " + safeName(entries.get(i)) + " (" + (asFront ? "BACK" : "FRONT") + ")");
+                            + ") \u2194 " + safeName(entries.get(i)) + " (" + (asFront ? "BACK" : "FRONT") + ")");
                     linkPendingMode = LinkMode.NONE;
                     syncEditorFromSelected();
                     return true;
@@ -3277,10 +3277,10 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
         }
 
         if (wrapped.size() > maxLines) {
-            int dotsW = this.font.width("Ã¢â‚¬Â¦");
+            int dotsW = this.font.width("\u2026");
             int dotsX = overlayRight - pad - dotsW;
             int dotsY = overlayTop + pad + (linesToDraw - 1) * lineH;
-            ctx.drawString(this.font, "Ã¢â‚¬Â¦", dotsX, dotsY, 0xFFEFEFEF, false);
+            ctx.drawString(this.font, "\u2026", dotsX, dotsY, 0xFFEFEFEF, false);
         }
     }
 
@@ -3638,7 +3638,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
         long now = System.currentTimeMillis();
         long elapsedMs = now - uploadStartMs;
         if (uploadRateEma <= 0.0001 || elapsedMs < 1200L || uploadJobsSent < 5) {
-            return "EstimatingÃ¢â‚¬Â¦";
+            return "Estimating\u2026";
         }
 
         double sec = remaining / uploadRateEma;

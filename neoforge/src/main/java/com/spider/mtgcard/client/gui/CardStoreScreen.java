@@ -854,7 +854,7 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
             activePrintsRequest = req;
 
             PacketDistributor.sendToServer(new CardStorePackets.SearchPrintsC2S(menu.blockPos, lastPrintsQuery, target, pageSize, req));
-            status = "Loading page " + target + "Ã¢â‚¬Â¦";
+            status = "Loading page " + target + "\u2026";
 
         }).bounds(startX, pagerY, pagerBtnW, pagerBtnH).build());
 
@@ -874,7 +874,7 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
             activePrintsRequest = req;
 
             PacketDistributor.sendToServer(new CardStorePackets.SearchPrintsC2S(menu.blockPos, lastPrintsQuery, target, pageSize, req));
-            status = "Loading page " + target + "Ã¢â‚¬Â¦";
+            status = "Loading page " + target + "\u2026";
 
         }).bounds(startX + pagerBtnW + pagerGap + pageLabelW + pagerGap, pagerY, pagerBtnW, pagerBtnH).build());
         if (addToCartBtn != null) addToCartBtn.active = hasValidSelection();
@@ -1404,8 +1404,8 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
 
             String totalStr = "Total: " + total;
             String meta = " (" + (priceBasis == null ? "" : priceBasis.toUpperCase())
-                    + ")  Ã¢â‚¬Â¢  Cards: " + totalQty
-                    + "  Ã¢â‚¬Â¢  Lines: " + lines;
+                    + ")  \u2022  Cards: " + totalQty
+                    + "  \u2022  Lines: " + lines;
 
             // anchor in right panel (top-left)
             int tx = rightX + rightPad();
@@ -1525,7 +1525,7 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
 
             if (!priceIcon.isEmpty()) ctx.renderItem(priceIcon, priceX, priceY);
 
-            String costText = (selectedPriceItems <= 0) ? "Cost: Ã¢â‚¬â€" : ("Cost: " + selectedPriceItems);
+            String costText = (selectedPriceItems <= 0) ? "Cost: \u2014" : ("Cost: " + selectedPriceItems);
             int textX = priceX + ui(18);
 
             ctx.drawString(this.font, Component.literal(costText), textX, priceY + ui(5), 0xFFFFFFFF, false);
@@ -1769,7 +1769,7 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
 
                 // Ã¢Å“â€¦ debounce ONLY here (when sending)
                 if (!canSendSearchNow()) {
-                    status = "SearchingÃ¢â‚¬Â¦ (please wait)";
+                    status = "Searching\u2026 (please wait)";
                     return true;
                 }
 
@@ -1790,7 +1790,7 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
 
                 // Ã¢Å“â€¦ allow advanced queries again
                 PacketDistributor.sendToServer(new CardStorePackets.SearchPrintsC2S(menu.blockPos, q, page, pageSize, req));
-                status = "Loading page " + page + "Ã¢â‚¬Â¦";
+                status = "Loading page " + page + "\u2026";
                 return true;
             }
         }
@@ -2040,8 +2040,8 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
             int nameMaxW = Math.max(10, (rightEdge - rightColumnsW) - textX);
 
             if (this.font.width(name) > nameMaxW) {
-                int ellW = this.font.width("Ã¢â‚¬Â¦");
-                name = this.font.plainSubstrByWidth(name, Math.max(0, nameMaxW - ellW)) + "Ã¢â‚¬Â¦";
+                int ellW = this.font.width("\u2026");
+                name = this.font.plainSubstrByWidth(name, Math.max(0, nameMaxW - ellW)) + "\u2026";
             }
 
             ctx.drawString(this.font, Component.literal(name), textX, textY, 0xFFFFFFFF, false);
@@ -2157,6 +2157,6 @@ public class CardStoreScreen extends LegacyContainerScreen<CardStoreScreenHandle
                 menu.blockPos, lastPrintsQuery, page, pageSize, req
         ));
 
-        status = "Loading page " + page + "Ã¢â‚¬Â¦";
+        status = "Loading page " + page + "\u2026";
     }
 }

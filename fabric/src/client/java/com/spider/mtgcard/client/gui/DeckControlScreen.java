@@ -579,7 +579,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         Component hint = Component.literal("Click a card in your inventory to select");
         int w = font.width(hint);
         int x = controlsX + (controlsW - w) / 2;
-        ctx.drawString(font, hint, x, mainHintY, 0xFFB0B0B0, false);
+        ctx.drawString(font, hint, x, rowY, 0xFFB0B0B0, false);
 
     }
 
@@ -596,7 +596,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         ctx.fill(left, top, left + imageWidth, top + 20, 0xCC0E0E0E);
         ctx.drawString(font, Component.literal("Deck Control"), left + PAD, top + 6, 0xFFF2F2F2, false);
 
-        String linked = menu.isLinked() ? "Linked: ✓" : "Linked: ✕";
+        String linked = menu.isLinked() ? "Linked: \u2713" : "Linked: \u2715";
         int linkedColor = menu.isLinked() ? 0xFF55FF55 : 0xFFFF5555;
         int lw = font.width(linked);
         ctx.drawString(font, Component.literal(linked), left + imageWidth - PAD - lw, top + 6, linkedColor, false);

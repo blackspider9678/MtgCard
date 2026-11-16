@@ -66,8 +66,6 @@ public class DisplayBlockEntityRenderer implements BlockEntityRenderer<DisplayBl
     private static final float Z_COUNTER_ICON = 0.0018f;
     private static final float Z_COUNTER_TEXT = 0.0022f;
 
-    private final Map<String, ResourceLocation> recolorIdCache = new HashMap<>();
-    private final Map<String, net.minecraft.client.renderer.texture.AbstractTexture> recolorTexCache = new HashMap<>();
 
 
     public static final class State extends BlockEntityRenderState {
@@ -825,60 +823,7 @@ public class DisplayBlockEntityRenderer implements BlockEntityRenderer<DisplayBl
 
         if (base == null) base = ICON_NONE;
 
-        // If white, just use original (optional)
-        rgb &= 0x00FFFFFF;
-        if (rgb == 0x00FFFFFF) return base;
-
-        // Cache key = base + color
-        String cacheKey = base.toString() + "|" + String.format("%06X", rgb);
-
-        ResourceLocation cached = recolorIdCache.get(cacheKey);
-        if (cached != null) return cached;
-
-        try (var res = rm.getResource(base).orElseThrow().open()) {
-            com.mojang.blaze3d.platform.NativeImage img = com.mojang.blaze3d.platform.NativeImage.read(res);
-
-            final int SRC = 0x00FF0000;          // #FF0000 (RGB)
-            final int TOL = 12;                  // tolerance for anti-alias edges (tweak 0..25)
-
-            for (int y = 0; y < img.getHeight(); y++) {
-                for (int x = 0; x < img.getWidth(); x++) {
-                    int argb = img.getPixelRGBA(x, y);
-                    int aCh = (argb >>> 24) & 0xFF;
-                    if (aCh == 0) continue;
-
-                    int px = ((argb & 0xFF) << 16) | (argb & 0xFF00) | ((argb >>> 16) & 0xFF); // ABGR to RGB
-
-                    // Only swap "red" pixels (keeps white icons, etc.)
-                    if (isNear(px, SRC, TOL)) {
-                        img.setPixelRGBA(x, y, (aCh << 24) | ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >>> 16) & 0xFF));
-                    }
-                }
-            }
-
-            var tex = new net.minecraft.client.renderer.texture.DynamicTexture(img);
-            tex.setFilter(false, false);
-
-            // Make a deterministic id path (must be lowercase + safe chars)
-            String safe = Integer.toHexString(cacheKey.hashCode());
-            ResourceLocation dynId = ResourceLocation.fromNamespaceAndPath("mtgcard", "dyn/icon_" + safe);
-
-            Minecraft.getInstance().getTextureManager().register(dynId, tex);
-
-            recolorIdCache.put(cacheKey, dynId);
-            recolorTexCache.put(cacheKey, tex);
-            return dynId;
-
-        } catch (Exception e) {
-            // Fallback to base if anything fails
-            return base;
-        }
-    }
-
-    private static boolean isNear(int rgb, int target, int tol) {
-        int r = (rgb >>> 16) & 0xFF, g = (rgb >>> 8) & 0xFF, b = rgb & 0xFF;
-        int tr = (target >>> 16) & 0xFF, tg = (target >>> 8) & 0xFF, tb = target & 0xFF;
-        return Math.abs(r - tr) <= tol && Math.abs(g - tg) <= tol && Math.abs(b - tb) <= tol;
+        return com.spider.mtgcard.client.ui.CounterIconColors.recolored(base,rgb);
     }
 
     private static void orientQuadToFace(PoseStack matrices, Direction facing) {
@@ -983,7 +928,7 @@ public class DisplayBlockEntityRenderer implements BlockEntityRenderer<DisplayBl
 
         // If no link/name, either skip or show placeholder
         String name = (s.hasLife && s.name != null) ? s.name.trim() : "";
-        if (name.isBlank()) return; // or: name = "Ã¢â‚¬â€";
+        if (name.isBlank()) return; // or: name = "\u2014";
 
         // Position: bottom-center, with a little padding above the bezel
         float cx = (x0 + x1) * 0.5f;

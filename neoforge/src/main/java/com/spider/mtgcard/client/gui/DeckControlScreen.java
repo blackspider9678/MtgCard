@@ -244,7 +244,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
 
         btnShuffle = addBase(Button.builder(Component.literal("Shuffle"), b -> {
             sendDeckAction(DeckControlPackets.Action.SHUFFLE, 0, 0);
-            toast = "ShufflingÃ¢â‚¬Â¦";
+            toast = "Shuffling\u2026";
             toastTicks = 40;
         }).bounds(controlsX + topBtnW + GAP, controlsY, topBtnW, BTN_H).build());
 
@@ -295,11 +295,11 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         btnStartCascade = addBase(Button.builder(Component.literal("Start Cascade"), b -> {
             int mv = getCascadeSourceMv();
             PacketDistributor.sendToServer(new DeckControlPackets.CascadeStartC2S(menu.getPos(), mv));
-            toast = "CascadingÃ¢â‚¬Â¦";
+            toast = "Cascading\u2026";
             toastTicks = 30;
         }).bounds(controlsX, rowY, bottomBtnW, BTN_H).build());
 
-        btnPlaceHovered = addBase(Button.builder(Component.literal("Place SelectedÃ¢â‚¬Â¦"), b -> {
+        btnPlaceHovered = addBase(Button.builder(Component.literal("Place Selected\u2026"), b -> {
             overlay = OverlayMode.PLACE_CARD;
             placeBottom = false;
             placeFromTop = 3;
@@ -309,15 +309,15 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         int utilY = rowY + BTN_H + 6;
         int utilW = (controlsW - GAP) / 2;
 
-        addBase(Button.builder(Component.literal("Shuffle GY Ã¢â€ â€™ Library"), b -> {
+        addBase(Button.builder(Component.literal("Shuffle GY \u2192 Library"), b -> {
             sendDeckAction(DeckControlPackets.Action.SHUFFLE_GRAVEYARD_TO_LIBRARY, 0, 0);
-            toast = "Shuffling graveyard into libraryÃ¢â‚¬Â¦";
+            toast = "Shuffling graveyard into library\u2026";
             toastTicks = 40;
         }).bounds(controlsX, utilY, utilW, BTN_H).build());
 
         addBase(Button.builder(Component.literal("Reset Deck"), b -> {
             sendDeckAction(DeckControlPackets.Action.RESET_DECK, 0, 0);
-            toast = "Resetting deckÃ¢â‚¬Â¦";
+            toast = "Resetting deck\u2026";
             toastTicks = 40;
         }).bounds(controlsX + utilW + GAP, utilY, utilW, BTN_H).build());
 
@@ -579,7 +579,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         Component hint = Component.literal("Click a card in your inventory to select");
         int w = font.width(hint);
         int x = controlsX + (controlsW - w) / 2;
-        ctx.drawString(font, hint, x, mainHintY, 0xFFB0B0B0, false);
+        ctx.drawString(font, hint, x, rowY, 0xFFB0B0B0, false);
 
     }
 
@@ -596,7 +596,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
         ctx.fill(left, top, left + imageWidth, top + 20, 0xCC0E0E0E);
         ctx.drawString(font, Component.literal("Deck Control"), left + PAD, top + 6, 0xFFF2F2F2, false);
 
-        String linked = menu.isLinked() ? "Linked: Ã¢Å“â€œ" : "Linked: Ã¢Å“â€¢";
+        String linked = menu.isLinked() ? "Linked: \u2713" : "Linked: \u2715";
         int linkedColor = menu.isLinked() ? 0xFF55FF55 : 0xFFFF5555;
         int lw = font.width(linked);
         ctx.drawString(font, Component.literal(linked), left + imageWidth - PAD - lw, top + 6, linkedColor, false);
@@ -1854,7 +1854,7 @@ public class DeckControlScreen extends LegacyContainerScreen<DeckControlScreenHa
                 Component.literal((overlayKind == DeckControlPackets.OverlayKind.MILL ? "Milled cards (" : "Resolving: Peek (") + overlayN + ")"),
                 ox + 8, oy + 8, 0xFFFFFFFF, false);
         ctx.drawString(font,
-                Component.literal("Private view Ã¢â‚¬â€ only you can see these."),
+                Component.literal("Private view \u2014 only you can see these."),
                 ox + 8, oy + 22, 0xFFCFCFCF, false);
 
         int startX = ox + 10;

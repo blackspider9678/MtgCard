@@ -266,74 +266,8 @@ public final class LifePointScreen extends LegacyScreen {
     }
 
 
-    // cache recolored textures per (sourceTex + rgb)
-    private final Map<String, ResourceLocation> recolorTexCache = new HashMap<>();
-
-    private ResourceLocation recolored(ResourceLocation src, int swapRgb) {
-        swapRgb &= 0xFFFFFF;
-        if (swapRgb == KEY_RED) return src; // no-op
-
-        String k = src.toString() + "|swap:" + String.format("%06X", swapRgb);
-        ResourceLocation cached = recolorTexCache.get(k);
-        if (cached != null) return cached;
-
-        try {
-            var rm = Minecraft.getInstance().getResourceManager();
-            var resOpt = rm.getResource(src);
-            if (resOpt.isEmpty()) return src;
-
-            com.mojang.blaze3d.platform.NativeImage img;
-            try (var in = resOpt.get().open()) {
-                img = com.mojang.blaze3d.platform.NativeImage.read(in);
-            }
-
-            // recolor in-place
-            int tgtR = (swapRgb >> 16) & 0xFF;
-            int tgtG = (swapRgb >> 8) & 0xFF;
-            int tgtB = (swapRgb) & 0xFF;
-
-            int w = img.getWidth(), h = img.getHeight();
-            for (int y = 0; y < h; y++) {
-                for (int x = 0; x < w; x++) {
-                    int argb = img.getPixelRGBA(x, y);
-                    int a = (argb >>> 24) & 0xFF;
-                    if (a == 0) continue;
-
-                    int r = (argb >>> 16) & 0xFF;
-                    int g = (argb >>> 8) & 0xFF;
-                    int b = (argb) & 0xFF;
-
-                    if (isKeyRedish(r, g, b)) {
-                        float f = r / 255f;
-
-                        int nr = clamp((int)(tgtR * f), 0, 255);
-                        int ng = clamp((int)(tgtG * f), 0, 255);
-                        int nb = clamp((int)(tgtB * f), 0, 255);
-
-                        int nargb = (a << 24) | (nr << 16) | (ng << 8) | nb;
-                        img.setPixelRGBA(x, y, nargb);
-                    }
-                }
-            }
-
-            var tex = new net.minecraft.client.renderer.texture.DynamicTexture(img);
-            tex.setFilter(false, false);
-            // img is owned by texture now
-
-            var tm = Minecraft.getInstance().getTextureManager();
-
-            // path must be lowercase-ish and valid for Identifiers
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("mtgcard", "dynamic/icon/" + Integer.toHexString(k.hashCode()));
-
-            // registers (and replaces if already registered)
-            tm.register(id, tex);
-
-            recolorTexCache.put(k, id);
-            return id;
-
-        } catch (Exception e) {
-            return src;
-        }
+    private ResourceLocation recolored(ResourceLocation src,int rgb) {
+        return com.spider.mtgcard.client.ui.CounterIconColors.recolored(src,rgb);
     }
 
     private static boolean isHexPartialOrEmpty(String str) {
@@ -971,8 +905,8 @@ public final class LifePointScreen extends LegacyScreen {
 
         int hintY = boxY + box + ps(10);
         int hintW = healthPanelW - ps(20);
-        addHintLabel(leftX + ps(10), hintY, hintW, "Scroll Ãƒâ€šÃ‚Â±1");
-        addHintLabel(leftX + ps(10), hintY + ps(16), hintW, "Shift ÃƒÆ’Ã¢â‚¬â€10");
+        addHintLabel(leftX + ps(10), hintY, hintW, "Scroll \u00B11");
+        addHintLabel(leftX + ps(10), hintY + ps(16), hintW, "Shift \u00D710");
 
         int hintBottom = hintY + ps(16) + 18;
         int healthPanelBottom = Math.max(by + btnH, hintBottom) + ps(8);
@@ -1248,8 +1182,8 @@ public final class LifePointScreen extends LegacyScreen {
 
         addRenderableWidget(valueField);
 
-        addHintLabel(rightX + 10, listY + 52, "Scroll = Ãƒâ€šÃ‚Â±1");
-        addHintLabel(rightX + 10, listY + 68, "Shift + Scroll = Ãƒâ€šÃ‚Â±10");
+        addHintLabel(rightX + 10, listY + 52, "Scroll = \u00B11");
+        addHintLabel(rightX + 10, listY + 68, "Shift + Scroll = \u00B110");
 
         int resetX = rightX + 10;
         int resetY = listY + 92;
@@ -1414,8 +1348,8 @@ public final class LifePointScreen extends LegacyScreen {
             boolean locked = (otherPod != null);
 
             String label = locked
-                    ? "ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ¢â‚¬â„¢ " + name + " (In pod " + otherPod + ")"
-                    : "ÃƒÂ¢Ã‹Å“Ã‚Â " + name;
+                    ? "\uD83D\uDD12 " + name + " (In pod " + otherPod + ")"
+                    : "\u2610 " + name;
 
             label = sanitizeUiText(label);
             int bx = availX + 6;
@@ -1457,17 +1391,17 @@ public final class LifePointScreen extends LegacyScreen {
 
             int mainW = totalW - (btnW * 2 + gapBtns * 2);
 
-            addRenderableWidget(Button.builder(Component.literal("ÃƒÂ¢Ã‹Å“Ã¢â‚¬Ëœ " + name), bb -> {
+            addRenderableWidget(Button.builder(Component.literal("\u2611 " + name), bb -> {
                 toggleMember(p);
                 init();
             }).bounds(baseX, rowY, mainW, 18).build());
 
-            addRenderableWidget(Button.builder(Component.literal("ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â²"), bb -> {
+            addRenderableWidget(Button.builder(Component.literal("\u25B2"), bb -> {
                 moveMemberInOrder(p, -1);
                 init();
             }).bounds(baseX + mainW + gapBtns, rowY, btnW, 18).build());
 
-            addRenderableWidget(Button.builder(Component.literal("ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â¼"), bb -> {
+            addRenderableWidget(Button.builder(Component.literal("\u25BC"), bb -> {
                 moveMemberInOrder(p, +1);
                 init();
             }).bounds(baseX + mainW + gapBtns + btnW + gapBtns, rowY, btnW, 18).build());
@@ -2090,7 +2024,7 @@ public final class LifePointScreen extends LegacyScreen {
             int iy = y + 3;
             drawIcon(ctx, com.spider.mtgcard.client.ui.CounterIconColors.recolored(tex,counterRgb(st,k)), ix, iy, iconSz, iconSz);
 
-            String label = (sel ? "ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â¶ " : "  ") + k + "   " + v;
+            String label = (sel ? "\u25B6 " : "  ") + k + "   " + v;
             label = sanitizeUiText(label);
             ctx.drawString(font, Component.literal(label), rx + 6 + iconSz + 6, y + 5, 0xFFFFFFFF);
         }
@@ -2246,7 +2180,7 @@ public final class LifePointScreen extends LegacyScreen {
             if (nm == null || nm.isBlank()) nm = LifePointClientState.get(other).getString("DisplayName");
             if (nm == null || nm.isBlank()) nm = shortPos(other);
 
-            String rowLabel = sanitizeUiText((sel ? "ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â¶ " : "  ") + nm);
+            String rowLabel = sanitizeUiText((sel ? "\u25B6 " : "  ") + nm);
             ctx.drawString(font, Component.literal(rowLabel), r.x + 6, r.y + 5, 0xFFFFFFFF);
         }
 
@@ -2310,7 +2244,7 @@ public final class LifePointScreen extends LegacyScreen {
             String name = LifePointClientState.groupName(id);
             if (name == null || name.isBlank()) name = "Pod";
 
-            String label = (sel ? "ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â¶ " : "  ") + name + "  (" + size + "/" + MAX_GROUP_MEMBERS + ")";
+            String label = (sel ? "\u25B6 " : "  ") + name + "  (" + size + "/" + MAX_GROUP_MEMBERS + ")";
             label = sanitizeUiText(label);
             ctx.drawString(font, Component.literal(label), r.x + 6, r.y + 5, 0xFFFFFFFF);
         }
@@ -2452,7 +2386,7 @@ public final class LifePointScreen extends LegacyScreen {
             boolean hov = mouseX >= rr.x && mouseX < rr.x + rr.w && mouseY >= rr.y && mouseY < rr.y + rr.h;
             drawFlatRow(ctx, rr, sel, hov);
 
-            String rowLabel = sanitizeUiText((sel ? "ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â¶ " : "  ") + k);
+            String rowLabel = sanitizeUiText((sel ? "\u25B6 " : "  ") + k);
             ctx.drawString(font, Component.literal(rowLabel), rr.x + 6, rr.y + 5, 0xFFFFFFFF);
         }
 

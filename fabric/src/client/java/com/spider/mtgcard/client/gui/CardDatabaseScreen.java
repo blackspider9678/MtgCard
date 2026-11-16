@@ -203,7 +203,7 @@ public class CardDatabaseScreen extends LegacyContainerScreen<CardDatabaseScreen
             scheduleAutoSearch();
         });
 
-        this.btnClear = Button.builder(Component.literal("Ã—"), b -> {
+        this.btnClear = Button.builder(Component.literal("\u00D7"), b -> {
             this.search.setValue("");
             this.search.setFocused(true);
             lastSentQuery = "";
@@ -222,7 +222,7 @@ public class CardDatabaseScreen extends LegacyContainerScreen<CardDatabaseScreen
         int row = 0;
 
         // Store All
-        this.btnStoreAll = addGutterButton(gx, gy + (row++ * step), "â‡ª", "Store all cards into DB", () -> {
+        this.btnStoreAll = addGutterButton(gx, gy + (row++ * step), "\u21EA", "Store all cards into DB", () -> {
             if (this.minecraft != null && this.minecraft.gameMode != null) {
                 this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CardDatabaseScreenHandler.BTN_STORE_ALL);
             }

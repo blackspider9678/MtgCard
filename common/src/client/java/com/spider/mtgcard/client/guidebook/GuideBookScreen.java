@@ -279,7 +279,7 @@ public final class GuideBookScreen extends LegacyScreen {
             }
             else if (section instanceof GuideSection.Bullets b) {
                 for (Component bullet : b.bullets()) {
-                    cy = drawWrapped(ctx, Component.literal("â€¢ ").append(bullet), contentX, cy, contentW, 0xFFDDDDDD) + 4;
+                    cy = drawWrapped(ctx, Component.literal("\u2022 ").append(bullet), contentX, cy, contentW, 0xFFDDDDDD) + 4;
                 }
                 cy += 6;
             }
@@ -311,7 +311,7 @@ public final class GuideBookScreen extends LegacyScreen {
                 h += measureWrappedHeight(p.text(), width) + 10;
             } else if (section instanceof GuideSection.Bullets b) {
                 for (Component bullet : b.bullets()) {
-                    h += measureWrappedHeight(Component.literal("â€¢ ").append(bullet), width) + 4;
+                    h += measureWrappedHeight(Component.literal("\u2022 ").append(bullet), width) + 4;
                 }
                 h += 6;
             }
