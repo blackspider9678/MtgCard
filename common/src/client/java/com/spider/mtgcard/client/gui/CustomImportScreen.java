@@ -3605,26 +3605,9 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
             return false;
         }
 
-        public boolean charTyped(CharacterEvent ch) {
-            int cp = 0;
-            try { cp = (int) ch.getClass().getMethod("codePoint").invoke(ch); } catch (Throwable ignored) {}
-            if (cp == 0) { try { cp = (int) ch.getClass().getMethod("character").invoke(ch); } catch (Throwable ignored) {} }
-            if (cp == 0) { try { cp = (int) ch.getClass().getMethod("codepoint").invoke(ch); } catch (Throwable ignored) {} }
-            int mods = 0;
-            try { mods = (int) ch.getClass().getMethod("modifiers").invoke(ch); } catch (Throwable ignored) {}
-            return this.charTyped((char) cp, mods);
-        }
-        public boolean keyPressed(KeyEvent key) {
-            int kc = 0, sc = 0, mods = 0;
-            try { kc = (int) key.getClass().getMethod("keyCode").invoke(key); } catch (Throwable ignored) {}
-            if (kc == 0) { try { kc = (int) key.getClass().getMethod("key").invoke(key); } catch (Throwable ignored) {} }
-            try { sc = (int) key.getClass().getMethod("scanCode").invoke(key); } catch (Throwable ignored) {}
-            if (sc == 0) { try { sc = (int) key.getClass().getMethod("scancode").invoke(key); } catch (Throwable ignored) {} }
-            try { mods = (int) key.getClass().getMethod("modifiers").invoke(key); } catch (Throwable ignored) {}
-            return this.keyPressed(kc, sc, mods);
-        }
-
-        public boolean charTyped(char chr, int modifiers) {
+        @Override
+        public boolean charTyped(CharacterEvent event) {
+            int chr = event.codepoint();
             if (!this.isFocused()) return false;
             if (chr == 0) return false;
             if (chr == '\r') chr = '\n';
@@ -3632,7 +3615,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
 
             deleteSelectionIfAny();
 
-            String s = String.valueOf(chr);
+            String s = Character.toString(chr);
             if (value == null) value = "";
             String newVal = value.substring(0, caret) + s + value.substring(caret);
             if (newVal.length() > maxLength) return false;
@@ -3644,33 +3627,28 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
             return true;
         }
 
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        @Override
+        public boolean keyPressed(KeyEvent key) {
             if (!this.isFocused()) return false;
+            final boolean SHIFT = key.hasShiftDown();
+            final boolean CTRL_OR_CMD = key.hasControlDownWithQuirk();
 
-            final int KEY_BACKSPACE = 259, KEY_DELETE = 261, KEY_ENTER = 257, KEY_KP_ENTER = 335;
-            final int KEY_LEFT = 263, KEY_RIGHT = 262, KEY_UP = 265, KEY_DOWN = 264;
-            final int KEY_HOME = 268, KEY_END = 269, KEY_PAGE_UP = 266, KEY_PAGE_DOWN = 267;
-            final int KEY_ESCAPE = 256;
-
-            final boolean SHIFT = (modifiers & 0x0001) != 0; // GLFW_MOD_SHIFT
-            final boolean CTRL_OR_CMD = isCtrlOrCmdDown();
-
-            switch (keyCode) {
-                case KEY_ESCAPE:
+            switch (key.key()) {
+                case InputConstants.KEY_ESCAPE:
                     if (linkPendingMode != LinkMode.NONE) {
                         linkPendingMode = LinkMode.NONE;
                         return true;
                     }
                     return false;
 
-                case KEY_ENTER:
-                case KEY_KP_ENTER:
+                case InputConstants.KEY_RETURN:
+                case InputConstants.KEY_NUMPADENTER:
                     deleteSelectionIfAny();
                     insert("\n");
                     ensureCaretVisible();
                     return true;
 
-                case KEY_BACKSPACE:
+                case InputConstants.KEY_BACKSPACE:
                     if (hasSelection()) { deleteSelectionIfAny(); ensureCaretVisible(); return true; }
                     if (CTRL_OR_CMD) {
                         int from = prevWord(caret);
@@ -3684,8 +3662,9 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                         }
                         return false;
                     } else if (caret > 0) {
-                        value = value.substring(0, caret - 1) + value.substring(caret);
-                        caret -= 1;
+                        int from = value.offsetByCodePoints(caret, -1);
+                        value = value.substring(0, from) + value.substring(caret);
+                        caret = from;
                         cachedTextRef = null;
                         onChange.accept(value);
                         ensureCaretVisible();
@@ -3693,7 +3672,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                     }
                     return false;
 
-                case KEY_DELETE:
+                case InputConstants.KEY_DELETE:
                     if (hasSelection()) { deleteSelectionIfAny(); ensureCaretVisible(); return true; }
                     if (CTRL_OR_CMD) {
                         int to = nextWord(caret);
@@ -3706,7 +3685,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                         }
                         return false;
                     } else if (caret < value.length()) {
-                        value = value.substring(0, caret) + value.substring(caret + 1);
+                        value = value.substring(0, caret) + value.substring(value.offsetByCodePoints(caret, 1));
                         cachedTextRef = null;
                         onChange.accept(value);
                         ensureCaretVisible();
@@ -3714,37 +3693,37 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                     }
                     return false;
 
-                case KEY_LEFT:  moveHoriz(CTRL_OR_CMD ? prevWord(caret) : caret - 1, SHIFT); return true;
-                case KEY_RIGHT: moveHoriz(CTRL_OR_CMD ? nextWord(caret) : caret + 1, SHIFT); return true;
+                case InputConstants.KEY_LEFT:  moveHoriz(CTRL_OR_CMD ? prevWord(caret) : (caret > 0 ? value.offsetByCodePoints(caret, -1) : 0), SHIFT); return true;
+                case InputConstants.KEY_RIGHT: moveHoriz(CTRL_OR_CMD ? nextWord(caret) : (caret < value.length() ? value.offsetByCodePoints(caret, 1) : caret), SHIFT); return true;
 
-                case KEY_HOME:
+                case InputConstants.KEY_HOME:
                     if (CTRL_OR_CMD) { setCaret(0, SHIFT); return true; }
                     setCaret(lineStartForCaret(), SHIFT);
                     return true;
 
-                case KEY_END:
+                case InputConstants.KEY_END:
                     if (CTRL_OR_CMD) { setCaret(value.length(), SHIFT); return true; }
                     setCaret(lineEndForCaret(), SHIFT);
                     return true;
 
-                case KEY_UP:   moveVert(-1, SHIFT); return true;
-                case KEY_DOWN: moveVert(+1, SHIFT); return true;
+                case InputConstants.KEY_UP:   moveVert(-1, SHIFT); return true;
+                case InputConstants.KEY_DOWN: moveVert(+1, SHIFT); return true;
 
-                case KEY_PAGE_UP:   scrollBy(-(getHeight() - padding*2)); return true;
-                case KEY_PAGE_DOWN: scrollBy( (getHeight() - padding*2)); return true;
+                case InputConstants.KEY_PAGEUP:   scrollBy(-(getHeight() - padding*2)); return true;
+                case InputConstants.KEY_PAGEDOWN: scrollBy( (getHeight() - padding*2)); return true;
 
                 default:
                     if (CTRL_OR_CMD) {
-                        if (keyCode == 65) { // A
+                        if (key.isSelectAll()) { // A
                             selStart = 0; selEnd = value.length(); caret = selEnd; ensureCaretVisible(); return true;
                         }
-                        if (keyCode == 67) { // C
+                        if (key.isCopy()) { // C
                             if (hasSelection()) {
                                 Minecraft.getInstance().keyboardHandler.setClipboard(value.substring(selMin(), selMax()));
                             }
                             return true;
                         }
-                        if (keyCode == 88) { // X
+                        if (key.isCut()) { // X
                             if (hasSelection()) {
                                 Minecraft.getInstance().keyboardHandler.setClipboard(value.substring(selMin(), selMax()));
                                 deleteSelectionIfAny();
@@ -3752,7 +3731,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                             }
                             return true;
                         }
-                        if (keyCode == 86) { // V
+                        if (key.isPaste()) { // V
                             String clip = Minecraft.getInstance().keyboardHandler.getClipboard();
                             if (clip != null && !clip.isEmpty()) {
                                 deleteSelectionIfAny();
@@ -3869,9 +3848,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
             if (searchBox.charTyped(ch)) return true;
         }
         if (textF != null && textF.isFocused()) {
-            final int cp   = ciCodePoint(ch);
-            final int mods = ciModifiers(ch);
-            if (cp != 0 && textF.charTyped((char) cp, mods)) return true;
+            if (textF.charTyped(ch)) return true;
         }
         return super.charTyped(ch);
     }
@@ -3879,8 +3856,8 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
     @Override
     public boolean keyPressed(KeyEvent key) {
         // Allow Esc to cancel link mode globally
-        int kc = kiKeyCode(key);
-        if (kc == 256 && importSortMenuOpen) { importSortMenuOpen = false; return true; }
+        int kc = key.key();
+        if (kc == InputConstants.KEY_ESCAPE && importSortMenuOpen) { importSortMenuOpen = false; return true; }
         if (kc == InputConstants.KEY_ESCAPE && linkPendingMode != LinkMode.NONE) {
             linkPendingMode = LinkMode.NONE;
             return true;
@@ -3891,9 +3868,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
         }
 
         if (textF != null && textF.isFocused()) {
-            final int sc   = kiScanCode(key);
-            final int mods = kiModifiers(key);
-            if (textF.keyPressed(kc, sc, mods)) return true;
+            if (textF.keyPressed(key)) return true;
         }
         return super.keyPressed(key);
     }
@@ -3901,41 +3876,6 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
     @Override
     public boolean shouldCloseOnEsc() {
         return linkPendingMode == LinkMode.NONE;
-    }
-
-    // ---- mapping-agnostic helpers ----
-    private static int ciCodePoint(CharacterEvent ch) {
-        try { return (int) ch.getClass().getMethod("codePoint").invoke(ch); } catch (Throwable ignored) {}
-        try { return (int) ch.getClass().getMethod("character").invoke(ch); } catch (Throwable ignored) {}
-        try { return (int) ch.getClass().getMethod("codepoint").invoke(ch); } catch (Throwable ignored) {}
-        try { var f = ch.getClass().getDeclaredField("codePoint"); f.setAccessible(true); return f.getInt(ch); } catch (Throwable ignored) {}
-        try { var f = ch.getClass().getDeclaredField("character"); f.setAccessible(true); return f.getInt(ch); } catch (Throwable ignored) {}
-        try { var f = ch.getClass().getDeclaredField("codepoint"); f.setAccessible(true); return f.getInt(ch); } catch (Throwable ignored) {}
-        return 0;
-    }
-    private static int ciModifiers(CharacterEvent ch) {
-        try { return (int) ch.getClass().getMethod("modifiers").invoke(ch); } catch (Throwable ignored) {}
-        try { var f = ch.getClass().getDeclaredField("modifiers"); f.setAccessible(true); return f.getInt(ch); } catch (Throwable ignored) {}
-        return 0;
-    }
-    private static int kiKeyCode(KeyEvent key) {
-        try { return (int) key.getClass().getMethod("keyCode").invoke(key); } catch (Throwable ignored) {}
-        try { return (int) key.getClass().getMethod("key").invoke(key); } catch (Throwable ignored) {}
-        try { var f = key.getClass().getDeclaredField("keyCode"); f.setAccessible(true); return f.getInt(key); } catch (Throwable ignored) {}
-        try { var f = key.getClass().getDeclaredField("key"); f.setAccessible(true); return f.getInt(key); } catch (Throwable ignored) {}
-        return 0;
-    }
-    private static int kiScanCode(KeyEvent key) {
-        try { return (int) key.getClass().getMethod("scanCode").invoke(key); } catch (Throwable ignored) {}
-        try { return (int) key.getClass().getMethod("scancode").invoke(key); } catch (Throwable ignored) {}
-        try { var f = key.getClass().getDeclaredField("scanCode"); f.setAccessible(true); return f.getInt(key); } catch (Throwable ignored) {}
-        try { var f = key.getClass().getDeclaredField("scancode"); f.setAccessible(true); return f.getInt(key); } catch (Throwable ignored) {}
-        return 0;
-    }
-    private static int kiModifiers(KeyEvent key) {
-        try { return (int) key.getClass().getMethod("modifiers").invoke(key); } catch (Throwable ignored) {}
-        try { var f = key.getClass().getDeclaredField("modifiers"); f.setAccessible(true); return f.getInt(key); } catch (Throwable ignored) {}
-        return 0;
     }
 
     // --- (once) cursor helpers ---
@@ -3946,14 +3886,6 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
         return ClientCompat.isKeyDown(InputConstants.KEY_LSHIFT)
                 || ClientCompat.isKeyDown(InputConstants.KEY_RSHIFT);
     }
-    private static boolean isCtrlOrCmdDown() {
-        boolean ctrl = ClientCompat.isKeyDown(InputConstants.KEY_LCONTROL)
-                || ClientCompat.isKeyDown(InputConstants.KEY_RCONTROL);
-        boolean cmd  = ClientCompat.isKeyDown(ClientCompat.keyConstant("KEY_LGUI", "KEY_LSUPER"))
-                || ClientCompat.isKeyDown(ClientCompat.keyConstant("KEY_RGUI", "KEY_RSUPER"));
-        return ctrl || cmd;
-    }
-
     private void drawWrappedThumbLabel(GuiGraphics ctx, String text, int x, int y, int boxW, int boxH, int pad, int maxLines) {
         if (text == null) text = "";
         int innerX = x + 2;

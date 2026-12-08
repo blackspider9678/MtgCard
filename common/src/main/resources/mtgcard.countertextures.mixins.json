@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.spider.mtgcard.client.ui.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CounterTextureFrameMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

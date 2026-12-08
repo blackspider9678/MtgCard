@@ -1,6 +1,5 @@
 package com.spider.mtgcard.client.hud;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.spider.mtgcard.Mtgcard;
 import com.spider.mtgcard.client.java.CardArtManager;
 import com.spider.mtgcard.client.input.ModKeybinds;
@@ -16,7 +15,6 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 public final class CardPeekHud implements HudElement {
@@ -66,7 +64,7 @@ public final class CardPeekHud implements HudElement {
 
         if (t <= 0.001f) return;
 
-        renderPeek(ctx, client, held);
+        renderPeek(ctx, held);
     }
 
     private static ItemStack pickHeldCard(Minecraft client) {
@@ -84,9 +82,7 @@ public final class CardPeekHud implements HudElement {
     }
 
     private void stepToward(float target, DeltaTracker tickCounter) {
-        // Convert render-tick delta to seconds.
-        // tickCounter gives partial tick; 20 ticks/sec.
-        float dt = getDeltaSeconds(tickCounter);
+        float dt = tickCounter.getRealtimeDeltaTicks() / 20f;
 
         if (target > t) {
             float speed = 1f / Math.max(0.001f, IN_TIME_SEC);   // t-units per second
@@ -97,27 +93,7 @@ public final class CardPeekHud implements HudElement {
         }
     }
 
-    private static float getDeltaSeconds(DeltaTracker tickCounter) {
-        // Different mappings expose this differently across minor versions.
-        // We’ll try a couple known accessors and fall back to 1/60.
-        try {
-            // Common: tickCounter.getTickDelta(false) or tickCounter.getTickDelta()
-            var m = tickCounter.getClass().getMethod("getTickDelta");
-            Object v = m.invoke(tickCounter);
-            if (v instanceof Float f) return (f / 20f);
-        } catch (Throwable ignored) {}
-
-        try {
-            var m = tickCounter.getClass().getMethod("getTickDelta", boolean.class);
-            Object v = m.invoke(tickCounter, false);
-            if (v instanceof Float f) return (f / 20f);
-        } catch (Throwable ignored) {}
-
-        // Last resort: assume ~60fps
-        return 1f / 60f;
-    }
-
-    private void renderPeek(GuiGraphics ctx, Minecraft client, ItemStack stack) {
+    private void renderPeek(GuiGraphics ctx, ItemStack stack) {
         int face = readFaceIndex(stack);
 
         CardArtManager.TextureRef texRef = CardArtManager.getOrRequestFace(stack, face);
@@ -153,16 +129,14 @@ public final class CardPeekHud implements HudElement {
         int dx = Math.round(x) + (PREVIEW_W - drawW) / 2;
         int dy = Math.round(y) + (PREVIEW_H - drawH) / 2;
 
-        // Apply alpha for the draw (best-effort across versions)
-        setCtxShaderColor(ctx, 1f, 1f, 1f, alpha);
-
         ctx.blit(
                 GuiPipeline.TEXTURED,
                 texRef.id(),
                 dx, dy,
                 0f, 0f,
                 drawW, drawH,
-                drawW, drawH
+                drawW, drawH,
+                (Math.round(alpha * 255f) << 24) | 0x00FFFFFF
         );
 
         if (com.spider.mtgcard.client.render.CardFoilUtil.isFoil(stack)) {
@@ -180,25 +154,6 @@ public final class CardPeekHud implements HudElement {
             }
         }
 
-        // Reset color back to default
-        setCtxShaderColor(ctx, 1f, 1f, 1f, 1f);
-    }
-
-    private static void setCtxShaderColor(GuiGraphics ctx, float r, float g, float b, float a) {
-        // Newer MC versions: DrawContext has setShaderColor(float,float,float,float)
-        try {
-            var m = ctx.getClass().getMethod("setShaderColor", float.class, float.class, float.class, float.class);
-            m.invoke(ctx, r, g, b, a);
-            return;
-        } catch (Throwable ignored) {}
-
-        // Some versions expose it as setColor or similar (rare, but cheap to check)
-        try {
-            var m = ctx.getClass().getMethod("setColor", float.class, float.class, float.class, float.class);
-            m.invoke(ctx, r, g, b, a);
-        } catch (Throwable ignored) {
-            // If neither exists, we still get slide animation; fade just won't apply.
-        }
     }
 
     private static void drawBackdrop(GuiGraphics ctx, int x, int y, int w, int h, float alpha) {
