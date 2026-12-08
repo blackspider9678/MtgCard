@@ -29,7 +29,8 @@
     {
       "config": "mtgcard.flashback.mixins.json",
       "environment": "client"
-    }
+    },
+    "mtgcard.countertextures.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${loader_version}",

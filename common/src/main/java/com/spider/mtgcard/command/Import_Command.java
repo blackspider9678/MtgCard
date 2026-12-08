@@ -12,13 +12,9 @@ import static net.minecraft.commands.Commands.literal;
 public final class Import_Command {
     public static LiteralArgumentBuilder<CommandSourceStack> node() {
         return literal("import")
-                .requires(src -> {
-                    var p = src.getPlayer();
-                    return p != null && ImportPerms.canImport(p);
-                })
                 .executes(ctx -> {
                     var p = ctx.getSource().getPlayerOrException();
-                    if (!CustomImportPackets.openImportGui(p)) {
+                    if (!ImportPerms.canImport(p) || !CustomImportPackets.openImportGui(p)) {
                         ctx.getSource().sendFailure(Component.literal("You do not have permission to import custom cards."));
                         return 0;
                     }

@@ -429,7 +429,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
         uploadsRunning = false;
 
         if (xmlFuture != null) {
-            xmlFuture.cancel(true); // won't always interrupt HttpClient.send, but stops continuations
+            xmlFuture.cancel(true); // stops import continuations
             xmlFuture = null;
         }
     }
@@ -1348,7 +1348,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
             line1 = "Total imported: " + progressed + "/" + (xmlImportFound == 0 ? "?" : String.valueOf(xmlImportFound))
                     + " (failed " + xmlImportFailed + ")";
             line2 = xmlImportInProgress ? xmlImportPhase
-                    : (progressed >= total ? "Downloaded all images." : (xmlImportPhase == null ? "" : xmlImportPhase));
+                    : (progressed >= total ? "Imported all local images." : (xmlImportPhase == null ? "" : xmlImportPhase));
         } else {
             // ---- MANUAL MODE ----
             total = Math.max(1, manualFound);
@@ -1950,7 +1950,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
 
         var tex = com.spider.mtgcard.client.compat.DynamicTextures.upload(() -> "mtgcard/thumb", thumb);
         var id  = Identifier.fromNamespaceAndPath("mtgcard", "thumb/" + UUID.randomUUID());
-        tm.register(id, tex);
+        tm.registerProvider(id, new net.minecraft.client.renderer.texture.ExternalTextureProvider(tex));
 
         e.thumbId = id;
         e.thumbTex = tex;
@@ -2088,7 +2088,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
 
                                 var tex = com.spider.mtgcard.client.compat.DynamicTextures.upload(() -> "mtgcard/preview", ni);
                                 var id  = Identifier.fromNamespaceAndPath("mtgcard", "preview/" + UUID.randomUUID());
-                                tm.register(id, tex);
+                                tm.registerProvider(id, new net.minecraft.client.renderer.texture.ExternalTextureProvider(tex));
 
                                 e.previewId = id;
                                 e.previewTex = tex;
@@ -2741,18 +2741,19 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                 var dbf = javax.xml.parsers.DocumentBuilderFactory.newInstance();
                 dbf.setNamespaceAware(false);
                 dbf.setExpandEntityReferences(false);
+                dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+                dbf.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_DTD, "");
+                dbf.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
                 var doc = dbf.newDocumentBuilder().parse(
                         new ByteArrayInputStream(xml.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 
                 var cards = doc.getElementsByTagName("card");
                 if (cards == null || cards.getLength() == 0) { xmlImportPhase = "No <card> nodes"; return; }
 
-                final java.util.regex.Pattern URL_RE = java.util.regex.Pattern.compile("(https?://[^\\s\"<>]+)", java.util.regex.Pattern.CASE_INSENSITIVE);
 
                 class Job {
                     Cockatrice.Meta meta;
                     String name;
-                    String url;
                     Path localPath;
                     String sourceFileName;
                     String lookupMethod;
@@ -2791,44 +2792,13 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                         continue;
                     }
 
-                    String cardXml;
-                    {
-                        var sw = new java.io.StringWriter();
-                        var tf = javax.xml.transform.TransformerFactory.newInstance().newTransformer();
-                        tf.setOutputProperty(javax.xml.transform.OutputKeys.OMIT_XML_DECLARATION, "yes");
-                        tf.transform(new javax.xml.transform.dom.DOMSource(cardElem),
-                                new javax.xml.transform.stream.StreamResult(sw));
-                        cardXml = sw.toString();
-                    }
-
-                    var m = URL_RE.matcher(cardXml);
-                    while (m.find()) {
-                        String u = m.group(1);
-                        String ul = u.toLowerCase(Locale.ROOT);
-                        if (ul.endsWith(".png") || ul.endsWith(".jpg") || ul.endsWith(".jpeg") || ul.endsWith(".webp")
-                                || ul.contains("/card_images/")) {
-                            synchronized (importedPicUrls) {
-                                if (!importedPicUrls.add(u)) { System.out.println("[MTGCard/XML] Skip duplicate URL: " + u); continue; }
-                            }
-                            Job j = new Job();
-                            j.meta = meta;
-                            j.name = cardName;
-                            j.url = u;
-                            j.sourceFileName = (cardName == null || cardName.isEmpty() ? "card" : cardName) + inferLowerExtFromUrl(u);
-                            j.lookupMethod = "image URL";
-                            jobs.add(j);
-                            System.out.println("[MTGCard/XML] Found image URL for \"" + cardName + "\": " + u);
-                            break;
-                        }
-                    }
+                    // Imported XML never authorizes an external download.
                 }
 
                 xmlImportFound = jobs.size();
-                xmlImportPhase = jobs.isEmpty() ? "No local images or image URLs found" : "Importing...";
+                xmlImportPhase = jobs.isEmpty() ? "Add local artwork files; XML image URLs are not downloaded." : "Importing...";
                 if (jobs.isEmpty()) return;
 
-                var http = java.net.http.HttpClient.newBuilder().followRedirects(java.net.http.HttpClient.Redirect.NORMAL)
-                        .connectTimeout(java.time.Duration.ofSeconds(10)).build();
 
                 for (Job job : jobs) {
                     if (xmlCancel.get() || cancelRequested) {
@@ -2836,24 +2806,9 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                         break;
                     }
                     try {
-                        byte[] raw;
-                        String lowerHint;
-                        String source;
-                        if (job.localPath != null) {
-                            System.out.println("[MTGCard/XML] Loading local image (" + job.lookupMethod + "): " + job.localPath);
-                            raw = Files.readAllBytes(job.localPath);
-                            lowerHint = job.localPath.getFileName().toString().toLowerCase(Locale.ROOT);
-                            source = job.localPath.toUri().toString();
-                        } else {
-                            System.out.println("[MTGCard/XML] Downloading: " + job.url);
-                            var req = java.net.http.HttpRequest.newBuilder(java.net.URI.create(job.url))
-                                    .timeout(java.time.Duration.ofSeconds(15)).header("User-Agent", "mtgcard-mod/1.0").GET().build();
-                            var resp = http.send(req, java.net.http.HttpResponse.BodyHandlers.ofByteArray());
-                            if (resp.statusCode() / 100 != 2) { xmlImportFailed++; xmlImportPhase = "HTTP " + resp.statusCode(); continue; }
-                            raw = resp.body();
-                            lowerHint = inferLowerExtFromUrl(job.url);
-                            source = job.url == null ? "" : job.url;
-                        }
+                        byte[] raw = Files.readAllBytes(job.localPath);
+                        String lowerHint = job.localPath.getFileName().toString().toLowerCase(Locale.ROOT);
+                        String source = job.localPath.toUri().toString();
 
                         EncodedImage enc = preferWebpElsePng(raw, lowerHint);
 
@@ -2911,7 +2866,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                     } catch (Throwable t) {
                         xmlImportFailed++;
                         xmlImportPhase = "Failed " + xmlImportFailed;
-                        System.out.println("[MTGCard/XML] Failed: " + (job.localPath != null ? job.localPath : job.url) + " (" + t + ")");
+                        System.out.println("[MTGCard/XML] Local image failed: " + job.localPath + " (" + t + ")");
                         t.printStackTrace();
                     }
                 }
@@ -2926,7 +2881,7 @@ public final class CustomImportScreen extends com.spider.mtgcard.client.compat.L
                     System.out.println("[MTGCard/XML] Importer threw: " + err);
                     toast("XML import error: " + err.getClass().getSimpleName());
                 } else {
-                    toast("XML import finished: " + xmlImportDone + "/" + xmlImportFound
+                    toast(xmlImportFound == 0 ? xmlImportPhase : "Local artwork imported: " + xmlImportDone + "/" + xmlImportFound
                             + (xmlImportFailed > 0 ? (" (failed " + xmlImportFailed + ")") : ""));
                 }
             });

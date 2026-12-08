@@ -27,7 +27,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 
 public final class MtgcardClient implements ClientModInitializer {
@@ -57,12 +56,12 @@ public final class MtgcardClient implements ClientModInitializer {
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.D20_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.D100_DICE, com.spider.mtgcard.client.dice.DiceEntityRenderer::new);
 
-        BlockEntityRenderers.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, ModBlockEntities.DISPLAY_BLOCK,
+        registerBlockEntityRenderer( ModBlockEntities.DISPLAY_BLOCK,
                 com.spider.mtgcard.client.displayblock.DisplayBlockEntityRenderer::new
         );
-        BlockEntityRenderers.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, ModBlockEntities.CARD_DB, CardDatabaseBlockEntityRenderer::new);
+        registerBlockEntityRenderer( ModBlockEntities.CARD_DB, CardDatabaseBlockEntityRenderer::new);
 
-        BlockEntityRenderers.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+        registerBlockEntityRenderer(
                 ModBlockEntities.DECK_CONTROL,
                 com.spider.mtgcard.client.deckcontrol.DeckControlEntityRenderer::new
         );
@@ -78,13 +77,13 @@ public final class MtgcardClient implements ClientModInitializer {
         CardStoreClientNetworking.register();
         CardDisplayClientPackets.registerClientReceivers();
 
-        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.DECKBOX, DeckboxScreen::new);
-        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.CARD_DB, CardDatabaseScreen::new);
-        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.DECKCONTROL, DeckControlScreen::new);
-        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.GRAVEYARD, GraveyardScreen::new);
-        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.CARD_STORE, CardStoreScreen::new);
-        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.DICE_CUSTOMIZER, DiceCustomizerScreen::new);
-        MenuScreens.register(BuiltInClientRegistries.MENU_SCREEN, ModScreenHandlers.SLEEVE_CUSTOMIZER, SleeveCustomizerScreen::new);
+        registerScreen( ModScreenHandlers.DECKBOX, DeckboxScreen::new);
+        registerScreen( ModScreenHandlers.CARD_DB, CardDatabaseScreen::new);
+        registerScreen( ModScreenHandlers.DECKCONTROL, DeckControlScreen::new);
+        registerScreen( ModScreenHandlers.GRAVEYARD, GraveyardScreen::new);
+        registerScreen( ModScreenHandlers.CARD_STORE, CardStoreScreen::new);
+        registerScreen( ModScreenHandlers.DICE_CUSTOMIZER, DiceCustomizerScreen::new);
+        registerScreen( ModScreenHandlers.SLEEVE_CUSTOMIZER, SleeveCustomizerScreen::new);
         SleeveClientHooks.init();
 
         GuideBookClientNet.init();
@@ -100,6 +99,21 @@ public final class MtgcardClient implements ClientModInitializer {
             CardArtManager.pumpQueue();
             FlashbackArtBridge.pumpQueue();
         });
+    }
+
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity,
+            S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState>
+    void registerBlockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType<T> type,
+                                     net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<T, S> provider) {
+        net.minecraft.core.Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
+    }
+
+    private static <T extends net.minecraft.world.inventory.AbstractContainerMenu,
+            U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<T>>
+    void registerScreen(net.minecraft.world.inventory.MenuType<T> type, MenuScreens.ScreenConstructor<T, U> constructor) {
+        net.minecraft.core.Registry.register(BuiltInClientRegistries.MENU_SCREEN,
+                net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type), constructor);
     }
 
     private static void lateClientInit() {

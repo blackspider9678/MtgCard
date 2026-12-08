@@ -17,7 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.ContainerData;
@@ -296,7 +296,7 @@ public class DeckboxBlockEntity extends RandomizableContainerBlockEntity {
     /* ---------------- Networking / Sync ---------------- */
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider lookup) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider lookup) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("RgbTint", rgbTint);
         return tag;

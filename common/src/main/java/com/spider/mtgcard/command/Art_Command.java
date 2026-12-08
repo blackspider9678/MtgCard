@@ -1,6 +1,6 @@
 package com.spider.mtgcard.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.spider.mtgcard.shared.MtgCardPaths;
 import net.minecraft.commands.CommandSourceStack;
@@ -22,15 +22,14 @@ public final class Art_Command {
         return literal("art")
                 .executes(ctx -> stats(ctx.getSource()))
                 .then(literal("find")
-                        .then(argument("id", StringArgumentType.greedyString())
+                        .then(argument("id", StringArgument.greedyString())
                                 .executes(ctx -> {
-                                    String id = StringArgumentType.getString(ctx, "id").trim();
+                                    String id = StringArgument.getString(ctx, "id").trim();
                                     return find(ctx.getSource(), id);
                                 })))
                 .then(literal("rebuild")
                         .executes(ctx -> rebuild(ctx.getSource())))
                 .then(literal("purge")
-                        .requires(Art_Command::isOp)
                         .executes(ctx -> purge(ctx.getSource())));
     }
 
@@ -53,7 +52,13 @@ public final class Art_Command {
 
     private static int find(CommandSourceStack src, String id) { /* unchanged */ return 1; }
     private static int rebuild(CommandSourceStack src) { /* unchanged */ return 1; }
-    private static int purge(CommandSourceStack src) { /* unchanged */ return 1; }
+    private static int purge(CommandSourceStack src) {
+        if (!isOp(src)) {
+            src.sendFailure(Component.literal("You do not have permission to purge card art."));
+            return 0;
+        }
+        return 1;
+    }
 
     private static long countImages(Path dir, boolean recursive) {
         if (dir == null || !Files.exists(dir)) return 0;

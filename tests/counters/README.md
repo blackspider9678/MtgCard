@@ -23,3 +23,9 @@ Check the hollow item-slot outline and render an enlarged preview:
 ```powershell
 python tests/counters/outline_check.py
 ```
+
+Stress the icon texture owner across queued frames, GPU fences, eviction and reconnects:
+
+```powershell
+python tests/counters/texture_lifetime_check.py
+```

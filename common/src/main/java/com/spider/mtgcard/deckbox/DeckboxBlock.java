@@ -1,5 +1,6 @@
 package com.spider.mtgcard.deckbox;
 
+import com.spider.mtgcard.mixin.DirectionalPlaceContextAccessor;
 import com.mojang.serialization.MapCodec;
 import com.spider.mtgcard.api.DeckboxStorage;
 import com.spider.mtgcard.deckcontrol.DeckControlBlockEntity;
@@ -89,7 +90,9 @@ public class DeckboxBlock extends BaseEntityBlock implements SimpleWaterloggedBl
         boolean water = ctx.getLevel().getFluidState(ctx.getClickedPos()).is(Fluids.WATER);
 
         // Look direction: if player looks DOWN, this becomes UP (box faces up)
-        Direction facing = ctx.getNearestLookingDirection().getOpposite();
+        Direction facing = ctx instanceof DirectionalPlaceContextAccessor dispenser
+                ? dispenser.mtgcard$getDirection()
+                : ctx.getNearestLookingDirection().getOpposite();
 
         // Horizontal “spin” always follows the player yaw (opposite = faces player)
         Direction spin = ctx.getHorizontalDirection().getOpposite();

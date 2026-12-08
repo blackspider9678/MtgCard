@@ -1,7 +1,7 @@
 package com.spider.mtgcard.mixin;
 
 import com.spider.mtgcard.deckbox.DeckboxBlockItem;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(BlockEntity.class)
 public abstract class BlockEntityChunkSyncMixin {
     @Inject(method = "getUpdateTag", at = @At("HEAD"), cancellable = true)
-    private void mtgcard$omitNestedDeckboxesFromChunkSync(HolderLookup.Provider registries,
+    private void mtgcard$omitNestedDeckboxesFromChunkSync(HolderGetter.Provider registries,
                                                            CallbackInfoReturnable<CompoundTag> cir) {
         if (!((Object) this instanceof Container container)) return;
         for (int slot = 0; slot < container.getContainerSize(); slot++) {

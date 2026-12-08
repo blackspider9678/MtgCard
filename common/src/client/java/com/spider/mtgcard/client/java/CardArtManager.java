@@ -1219,7 +1219,7 @@ public final class CardArtManager {
             int imageWidth = img.getWidth();
             int imageHeight = img.getHeight();
             TextureResources tex = com.spider.mtgcard.client.compat.DynamicTextures.upload(() -> "mtgcard/" + artKey, img);
-            Minecraft.getInstance().getTextureManager().register(texId, tex);
+            Minecraft.getInstance().getTextureManager().registerProvider(texId, new net.minecraft.client.renderer.texture.ExternalTextureProvider(tex));
 
             TEX.put(artKey, new TextureRef(texId, imageWidth, imageHeight, tex));
         } catch (Throwable t) {

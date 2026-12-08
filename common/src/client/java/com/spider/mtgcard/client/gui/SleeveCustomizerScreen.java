@@ -91,7 +91,7 @@ public final class SleeveCustomizerScreen extends LegacyContainerScreen<SleeveCu
             int index = hoveredSleeve(click.x(), click.y());
             if (index >= 0) {
                 Minecraft.getInstance().getSoundManager().play(
-                        SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
+                        SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE));
                 clickButton(index);
                 return true;
             }

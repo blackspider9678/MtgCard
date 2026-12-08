@@ -1,5 +1,6 @@
 package com.spider.mtgcard.deckbox;
 
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -9,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 public class DeckboxBlockItem extends BlockItem {
 
     public DeckboxBlockItem(net.minecraft.world.level.block.Block block, Item.Properties settings) {
-        super(block, settings);
+        super(block, settings.dispensed(DispenseBehaviorIds.SHULKER_BOX));
     }
 
     @Override

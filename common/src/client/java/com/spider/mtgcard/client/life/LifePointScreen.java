@@ -274,76 +274,8 @@ public final class LifePointScreen extends LegacyScreen {
     }
 
 
-    // cache recolored textures per (sourceTex + rgb)
-    private final Map<String, Identifier> recolorTexCache = new HashMap<>();
-
-    private Identifier recolored(Identifier src, int swapRgb) {
-        swapRgb &= 0xFFFFFF;
-        if (swapRgb == KEY_RED) return src; // no-op
-
-        String k = src.toString() + "|swap:" + String.format("%06X", swapRgb);
-        Identifier cached = recolorTexCache.get(k);
-        if (cached != null) return cached;
-
-        try {
-            var rm = Minecraft.getInstance().getResourceManager();
-            var resOpt = rm.getResource(src);
-            if (resOpt.isEmpty()) return src;
-
-            com.mojang.blaze3d.platform.NativeImage img;
-            try (var in = resOpt.get().open()) {
-                img = com.mojang.blaze3d.platform.NativeImage.read(in);
-            }
-
-            // recolor in-place
-            int tgtR = (swapRgb >> 16) & 0xFF;
-            int tgtG = (swapRgb >> 8) & 0xFF;
-            int tgtB = (swapRgb) & 0xFF;
-
-            int w = img.getWidth(), h = img.getHeight();
-            for (int y = 0; y < h; y++) {
-                for (int x = 0; x < w; x++) {
-                    int argb = img.getPixel(x, y);
-                    int a = (argb >>> 24) & 0xFF;
-                    if (a == 0) continue;
-
-                    int r = (argb >>> 16) & 0xFF;
-                    int g = (argb >>> 8) & 0xFF;
-                    int b = (argb) & 0xFF;
-
-                    if (isKeyRedish(r, g, b)) {
-                        float f = r / 255f;
-
-                        int nr = clamp((int)(tgtR * f), 0, 255);
-                        int ng = clamp((int)(tgtG * f), 0, 255);
-                        int nb = clamp((int)(tgtB * f), 0, 255);
-
-                        int nargb = (a << 24) | (nr << 16) | (ng << 8) | nb;
-                        img.setPixel(x, y, nargb);
-                    }
-                }
-            }
-
-            var tex = com.spider.mtgcard.client.compat.DynamicTextures.upload(
-                    () -> "mtgcard_icon_" + Integer.toHexString(k.hashCode()),
-                    img
-            );
-            // The upload helper releases the native image after uploading.
-
-            var tm = Minecraft.getInstance().getTextureManager();
-
-            // path must be lowercase-ish and valid for Identifiers
-            Identifier id = Identifier.fromNamespaceAndPath("mtgcard", "dynamic/icon/" + Integer.toHexString(k.hashCode()));
-
-            // registers (and replaces if already registered)
-            tm.register(id, tex);
-
-            recolorTexCache.put(k, id);
-            return id;
-
-        } catch (Exception e) {
-            return src;
-        }
+    private Identifier recolored(Identifier src,int rgb) {
+        return com.spider.mtgcard.client.ui.CounterIconColors.recolored(src,rgb);
     }
 
     private static boolean isHexPartialOrEmpty(String str) {

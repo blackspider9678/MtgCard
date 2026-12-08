@@ -1,7 +1,7 @@
 // com/spider/mtgcard/command/PackTest_Command.java  (server/common)
 package com.spider.mtgcard.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.spider.mtgcard.content.pack.PackGenerator;
@@ -25,8 +25,8 @@ public final class PackTest_Command {
     /** Attach as a child to /mtg root: root.then(PackTest_Command.node()); */
     public static LiteralArgumentBuilder<CommandSourceStack> node() {
         return literal("packtest")
-                .then(argument("set", StringArgumentType.word())
-                        .executes(ctx -> runPackTest(ctx, StringArgumentType.getString(ctx, "set"))));
+                .then(argument("set", StringArgument.word())
+                        .executes(ctx -> runPackTest(ctx, StringArgument.getString(ctx, "set"))));
     }
 
     // ---------- Command body ----------

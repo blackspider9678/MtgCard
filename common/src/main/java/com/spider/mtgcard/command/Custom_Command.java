@@ -1,6 +1,6 @@
 package com.spider.mtgcard.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.spider.mtgcard.config.ImportPerms;
 import com.spider.mtgcard.content.pack.custom.CustomCardStore;
@@ -27,24 +27,18 @@ public final class Custom_Command {
     public static LiteralArgumentBuilder<CommandSourceStack> node() {
         return literal("custom")
                 .then(literal("import")
-                        .requires(src -> {
-                            var player = src.getPlayer();
-                            return player != null && ImportPerms.canImport(player);
-                        })
                         .executes(ctx -> openImport(ctx.getSource())))
                 .then(literal("sets").executes(ctx -> listSets(ctx.getSource())))
                 .then(literal("card")
-                        .then(argument("name", StringArgumentType.greedyString())
-                                .executes(ctx -> showCard(ctx.getSource(), StringArgumentType.getString(ctx, "name")))))
+                        .then(argument("name", StringArgument.greedyString())
+                                .executes(ctx -> showCard(ctx.getSource(), StringArgument.getString(ctx, "name")))))
                 .then(literal("remove")
                         .then(literal("set")
-                                .requires(Custom_Command::isOp)
-                                .then(argument("set", StringArgumentType.word())
-                                        .executes(ctx -> removeSet(ctx.getSource(), StringArgumentType.getString(ctx, "set")))))
+                                .then(argument("set", StringArgument.word())
+                                        .executes(ctx -> removeSet(ctx.getSource(), StringArgument.getString(ctx, "set")))))
                         .then(literal("card")
-                                .requires(Custom_Command::isOp)
-                                .then(argument("name", StringArgumentType.greedyString())
-                                        .executes(ctx -> removeCard(ctx.getSource(), StringArgumentType.getString(ctx, "name")))))
+                                .then(argument("name", StringArgument.greedyString())
+                                        .executes(ctx -> removeCard(ctx.getSource(), StringArgument.getString(ctx, "name")))))
                 );
     }
 
@@ -121,6 +115,10 @@ public final class Custom_Command {
     }
 
     private static int removeSet(CommandSourceStack src, String set) {
+        if (!isOp(src)) {
+            src.sendFailure(Component.literal("You do not have permission to remove custom cards."));
+            return 0;
+        }
         String needle = safe(set).trim().toLowerCase(Locale.ROOT);
         List<String> ids = store(src).all().stream()
                 .filter(meta -> meta != null && meta.id != null && !meta.id.isBlank())
@@ -137,6 +135,10 @@ public final class Custom_Command {
     }
 
     private static int removeCard(CommandSourceStack src, String rawName) {
+        if (!isOp(src)) {
+            src.sendFailure(Component.literal("You do not have permission to remove custom cards."));
+            return 0;
+        }
         NameQuery query = parseNameQuery(rawName);
         List<CustomCardStore.CardMeta> matches = store(src).findByName(query.name(), query.setFilter());
 

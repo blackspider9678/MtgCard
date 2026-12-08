@@ -9,21 +9,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.file.*;
-import java.time.Duration;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 public final class ArtServerPackets {
 
-    private static final HttpClient HTTP = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(10))
-            .followRedirects(HttpClient.Redirect.NORMAL)
-            .build();
 
     // Keep chunks comfortably under the ~2MiB cap.
     // 240KB is very safe (headers + other overhead still far below limit).
@@ -245,23 +236,8 @@ public final class ArtServerPackets {
     }
 
     private static byte[] download(String url) throws Exception {
-        HttpRequest req = HttpRequest.newBuilder()
-                .uri(URI.create(url))
-                .timeout(Duration.ofSeconds(20))
-                .GET()
-                .header("User-Agent", "mtgcard-art/1.0")
-                .build();
-
-        HttpResponse<byte[]> resp = HTTP.send(req, HttpResponse.BodyHandlers.ofByteArray());
-        if (resp.statusCode() / 100 != 2) return null;
-
-        byte[] bytes = resp.body();
-        if (bytes == null) return null;
-
-        // hard cap: 10MB (download protection)
-        if (bytes.length > 10 * 1024 * 1024) return null;
-
-        return bytes;
+        ArtImageStorage.ensureWebpCodecsRegistered();
+        return com.spider.mtgcard.util.TrustedArtDownloads.download(url);
     }
 
     /** Avoid path traversal / weird filenames. */

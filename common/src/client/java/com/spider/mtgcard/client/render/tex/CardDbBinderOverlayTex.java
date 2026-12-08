@@ -30,7 +30,7 @@ public final class CardDbBinderOverlayTex {
 
             Minecraft.getInstance()
                     .getTextureManager()
-                    .register(id, tex);
+                    .registerProvider(id, new net.minecraft.client.renderer.texture.ExternalTextureProvider(tex));
 
             return id;
         });

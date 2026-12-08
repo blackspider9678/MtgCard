@@ -12,9 +12,13 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 public final class ClientCompat {
-    /** Convert 26.3's one-based mouse button ids to the legacy GLFW-style ids used by our manual GUIs. */
+    /** Convert Minecraft's mouse button ids to the legacy GLFW-style ids used by our manual GUIs. */
     public static int legacyMouseButton(MouseButtonEvent click) {
-        return click.button() - 1;
+        return switch (click.button()) {
+            case InputConstants.MOUSE_BUTTON_RIGHT -> 1;
+            case InputConstants.MOUSE_BUTTON_MIDDLE -> 2;
+            default -> click.button() - 1;
+        };
     }
 
     public static boolean isKeyDown(int key) {

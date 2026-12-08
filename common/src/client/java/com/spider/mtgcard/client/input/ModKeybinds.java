@@ -2,6 +2,8 @@ package com.spider.mtgcard.client.input;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import com.spider.mtgcard.client.compat.ClientCompat;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -27,6 +29,10 @@ public final class ModKeybinds {
         createMappings();
         TOGGLE_CARD_PEEK = registerKeyMapping(TOGGLE_CARD_PEEK);
         FLIP_CARD_FACE = registerKeyMapping(FLIP_CARD_FACE);
+
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) ->
+                ScreenKeyboardEvents.allowKeyPress(screen).register((activeScreen, key) ->
+                        !FLIP_CARD_FACE.matches(key) || !GuiCardFaceFlipper.tryFlip(client)));
 
         ClientTickEvents.END_CLIENT_TICK.register(ModKeybinds::tick);
     }

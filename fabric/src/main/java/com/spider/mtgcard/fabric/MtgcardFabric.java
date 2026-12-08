@@ -22,7 +22,6 @@ import com.spider.mtgcard.net.GuideBookPackets;
 import com.spider.mtgcard.net.ModPayloads;
 import com.spider.mtgcard.trade.ModTrades;
 import com.spider.mtgcard.util.ArtImageStorage;
-import com.spider.mtgcard.util.ModDispenserBehaviors;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
@@ -35,7 +34,6 @@ public final class MtgcardFabric implements ModInitializer {
 
         ModPayloads.registerTypes();
         FabricRegistries.register();
-        ModDispenserBehaviors.init();
 
         ModPayloads.registerServerReceivers();
         CounterPackets.registerReceivers();

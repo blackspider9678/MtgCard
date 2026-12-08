@@ -7,8 +7,6 @@ import com.spider.mtgcard.shared.MtgCardPaths;
 import com.spider.mtgcard.util.ArtImageStorage;
 import net.minecraft.server.MinecraftServer;
 
-import java.io.InputStream;
-import java.net.HttpURLConnection;
 import java.nio.file.*;
 import java.util.Locale;
 import java.util.Map;
@@ -69,24 +67,8 @@ public final class ServerArtStore {
     private static Path downloadAndStore(Path dst, String url) throws Exception {
         Files.createDirectories(dst.getParent());
 
-        var conn = (HttpURLConnection) java.net.URI.create(url).toURL().openConnection();
-        conn.setInstanceFollowRedirects(true);
-        conn.setConnectTimeout(7000);
-        conn.setReadTimeout(15000);
-        conn.setRequestProperty("User-Agent", "mtgcard/1.0 (+server)");
-
-        Path tmp = dst.resolveSibling(dst.getFileName() + ".tmp");
-        try (InputStream in = conn.getInputStream()) {
-            Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
-        }
-
-        if (Files.size(tmp) <= 32) {
-            Files.deleteIfExists(tmp);
-            throw new RuntimeException("tiny");
-        }
-
-        byte[] bytes = Files.readAllBytes(tmp);
-        Files.deleteIfExists(tmp);
+        ArtImageStorage.ensureWebpCodecsRegistered();
+        byte[] bytes = com.spider.mtgcard.util.TrustedArtDownloads.download(url);
 
         String baseName = stripImageExt(dst.getFileName().toString());
         ArtImageStorage.StorageDecision decision = ArtImageStorage.normalizeForStorage(bytes, url);

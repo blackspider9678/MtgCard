@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 
 import java.util.Optional;
@@ -87,6 +88,11 @@ public final class RandomizeDiceAppearanceFunction implements LootItemFunction {
     @Override
     public MapCodec<? extends LootItemFunction> codec() {
         return CODEC;
+    }
+
+    @Override
+    public void validate(ValidationContext context) {
+        // This function has no referenced loot data or required context parameters.
     }
 
     private static int randomColor(RandomSource random) {

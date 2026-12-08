@@ -22,7 +22,7 @@ final class ScryfallHttp {
 
     private static final HttpClient CLIENT = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(CONNECT_TIMEOUT_SECONDS))
-            .followRedirects(HttpClient.Redirect.NORMAL)
+            .followRedirects(HttpClient.Redirect.NEVER)
             .version(HttpClient.Version.HTTP_1_1)
             .build();
 
@@ -70,7 +70,13 @@ final class ScryfallHttp {
     }
 
     private static HttpRequest.Builder base(String url) {
-        return HttpRequest.newBuilder(URI.create(url))
+        URI uri = URI.create(url);
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || !"api.scryfall.com".equalsIgnoreCase(uri.getHost())
+                || uri.getRawUserInfo() != null || uri.getRawFragment() != null
+                || (uri.getPort() != -1 && uri.getPort() != 443)) {
+            throw new IllegalArgumentException("Only the Scryfall HTTPS API is supported");
+        }
+        return HttpRequest.newBuilder(uri)
                 .header("User-Agent", "mtgcard-fabric-mod/1.0")
                 .header("Accept", "application/json")
                 .timeout(Duration.ofSeconds(REQUEST_TIMEOUT_SECONDS));

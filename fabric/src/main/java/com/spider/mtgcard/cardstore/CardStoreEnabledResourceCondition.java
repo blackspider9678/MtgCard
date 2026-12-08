@@ -6,7 +6,7 @@ import com.spider.mtgcard.registry.ModRegistry;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
-import net.minecraft.resources.RegistryOps;
+import net.minecraft.core.HolderGetter;
 import org.jetbrains.annotations.Nullable;
 
 public final class CardStoreEnabledResourceCondition implements ResourceCondition {
@@ -23,7 +23,7 @@ public final class CardStoreEnabledResourceCondition implements ResourceConditio
     }
 
     @Override
-    public boolean test(RegistryOps.@Nullable RegistryInfoLookup registryInfo) {
+    public boolean test(@Nullable HolderGetter.Provider registryInfo) {
         return MtgcardConfig.cardStoreEnabled();
     }
 }

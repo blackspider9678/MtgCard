@@ -235,7 +235,7 @@ public final class DiceTextureCache {
                 Mtgcard.MOD_ID,
                 "dynamic/dice/" + label + "_" + Integer.toUnsignedString(nextId++, 36)
         );
-        Minecraft.getInstance().getTextureManager().register(id, com.spider.mtgcard.client.compat.DynamicTextures.upload(() -> "mtgcard/" + label, image));
+        Minecraft.getInstance().getTextureManager().registerProvider(id, new net.minecraft.client.renderer.texture.ExternalTextureProvider(com.spider.mtgcard.client.compat.DynamicTextures.upload(() -> "mtgcard/" + label, image)));
         return new TextureRef(id, image.getWidth(), image.getHeight());
     }
 

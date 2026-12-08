@@ -1,6 +1,7 @@
 package com.spider.mtgcard.client.compat;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -61,9 +62,10 @@ public abstract class LegacyContainerScreen<T extends AbstractContainerMenu> ext
     protected void updateSlotWidgets() {
         slotOriginX = leftPos;
         slotOriginY = topPos;
-        java.util.List<net.minecraft.client.gui.components.inventory.SlotWidget> widgets = new java.util.ArrayList<>();
+        java.util.List<SlotWidget> widgets = new java.util.ArrayList<>();
+        var tooltip = SlotWidget.defaultTooltip(minecraft);
         for (var slot : menu.slots) {
-            widgets.add(new net.minecraft.client.gui.components.inventory.SlotWidget(slot, minecraft, imageWidth, leftPos, topPos) {
+            widgets.add(new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, tooltip) {
                 @Override
                 protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
                     vanillaSlotRender = () -> super.extractWidgetRenderState(graphics);

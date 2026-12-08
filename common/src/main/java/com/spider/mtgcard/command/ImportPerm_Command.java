@@ -1,7 +1,7 @@
 package com.spider.mtgcard.command;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.spider.mtgcard.config.MtgcardConfig;
 import net.minecraft.commands.CommandSourceStack;
@@ -14,9 +14,9 @@ import static net.minecraft.commands.Commands.literal;
 
 public final class ImportPerm_Command {
 
+    // Snapshot command trees serialize requirements; dynamic OP checks run in handlers.
     public static LiteralArgumentBuilder<CommandSourceStack> node() {
         return literal("importperm")
-                .requires(src -> true) // keep visible; we'll guard mutations below
                 .executes(ctx -> {
                     MtgcardConfig cfg = MtgcardConfig.get();
                     ctx.getSource().sendSuccess(() -> Component.literal(
@@ -29,11 +29,11 @@ public final class ImportPerm_Command {
 
                 // /mtg importperm reload
                 .then(literal("reload")
-                        .requires(src -> {
-                            var p = src.getPlayer();
-                            return p != null && com.spider.mtgcard.config.Perms.isOp(p);
-                        })
                         .executes(ctx -> {
+                            if (!canManage(ctx.getSource())) {
+                                ctx.getSource().sendFailure(Component.literal("You do not have permission to manage import settings."));
+                                return 0;
+                            }
                             MtgcardConfig.reload();
                             ctx.getSource().sendSuccess(() -> Component.literal("\u00A7aReloaded mtgcard.toml"), false);
                             return 1;
@@ -41,13 +41,13 @@ public final class ImportPerm_Command {
 
                 // /mtg importperm anyone <true|false>
                 .then(literal("anyone")
-                        .requires(src -> {
-                            var p = src.getPlayer();
-                            return p != null && com.spider.mtgcard.config.Perms.isOp(p);
-                        })
-                        .then(argument("value", BoolArgumentType.bool())
+                        .then(argument("value", BooleanArgument.bool())
                                 .executes(ctx -> {
-                                    boolean v = BoolArgumentType.getBool(ctx, "value");
+                                    if (!canManage(ctx.getSource())) {
+                                        ctx.getSource().sendFailure(Component.literal("You do not have permission to manage import settings."));
+                                        return 0;
+                                    }
+                                    boolean v = BooleanArgument.getBool(ctx, "value");
                                     MtgcardConfig cfg = MtgcardConfig.get();
                                     cfg.Anyone_Can_Import = v;
                                     MtgcardConfig.save();
@@ -58,11 +58,11 @@ public final class ImportPerm_Command {
                 // /mtg importperm whitelist ...
                 .then(literal("whitelist")
                         .then(literal("list")
-                                .requires(src -> {
-                                    var p = src.getPlayer();
-                                    return p != null && com.spider.mtgcard.config.Perms.isOp(p);
-                                })
                                 .executes(ctx -> {
+                                    if (!canManage(ctx.getSource())) {
+                                        ctx.getSource().sendFailure(Component.literal("You do not have permission to manage import settings."));
+                                        return 0;
+                                    }
                                     MtgcardConfig cfg = MtgcardConfig.get();
                                     if (cfg.Import_Whitelist.isEmpty()) {
                                         ctx.getSource().sendSuccess(() -> Component.literal("\u00A77Whitelist is empty."), false);
@@ -73,13 +73,13 @@ public final class ImportPerm_Command {
                                     return 1;
                                 }))
                         .then(literal("add")
-                                .requires(src -> {
-                                    var p = src.getPlayer();
-                                    return p != null && com.spider.mtgcard.config.Perms.isOp(p);
-                                })
-                                .then(argument("name", StringArgumentType.word())
+                                .then(argument("name", StringArgument.word())
                                         .executes(ctx -> {
-                                            String name = StringArgumentType.getString(ctx, "name");
+                                            if (!canManage(ctx.getSource())) {
+                                                ctx.getSource().sendFailure(Component.literal("You do not have permission to manage import settings."));
+                                                return 0;
+                                            }
+                                            String name = StringArgument.getString(ctx, "name");
                                             String norm = name.toLowerCase(Locale.ROOT);
 
                                             MtgcardConfig cfg = MtgcardConfig.get();
@@ -90,13 +90,13 @@ public final class ImportPerm_Command {
                                             return 1;
                                         })))
                         .then(literal("remove")
-                                .requires(src -> {
-                                    var p = src.getPlayer();
-                                    return p != null && com.spider.mtgcard.config.Perms.isOp(p);
-                                })
-                                .then(argument("name", StringArgumentType.word())
+                                .then(argument("name", StringArgument.word())
                                         .executes(ctx -> {
-                                            String name = StringArgumentType.getString(ctx, "name");
+                                            if (!canManage(ctx.getSource())) {
+                                                ctx.getSource().sendFailure(Component.literal("You do not have permission to manage import settings."));
+                                                return 0;
+                                            }
+                                            String name = StringArgument.getString(ctx, "name");
                                             String norm = name.toLowerCase(Locale.ROOT);
 
                                             MtgcardConfig cfg = MtgcardConfig.get();

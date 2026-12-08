@@ -39,6 +39,9 @@ public final class Cockatrice {
             var db = DocumentBuilderFactory.newInstance();
             db.setNamespaceAware(false);
             db.setExpandEntityReferences(false);
+            db.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            db.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_DTD, "");
+            db.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
 
             var doc = db.newDocumentBuilder().parse(
                     new java.io.ByteArrayInputStream(xml.getBytes(java.nio.charset.StandardCharsets.UTF_8)));

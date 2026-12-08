@@ -1,6 +1,6 @@
 package com.spider.mtgcard.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.spider.mtgcard.net.payload.DeckPayloads;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -15,14 +15,14 @@ public final class DeckServer_Command {
     public static LiteralArgumentBuilder<CommandSourceStack> node() {
         return literal("deck")
                 .then(literal("export")
-                        .then(argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgument.greedyString())
                                 .executes(ctx -> {
                                     ServerPlayer player = player(ctx.getSource());
                                     if (player == null) {
                                         ctx.getSource().sendSuccess(() -> Component.literal("No player context."), false);
                                         return 0;
                                     }
-                                    String name = StringArgumentType.getString(ctx, "name");
+                                    String name = StringArgument.getString(ctx, "name");
                                     ServerPlayNetworking.send(player, new DeckPayloads.DeckExportRequestS2C(name));
                                     ctx.getSource().sendSuccess(() -> Component.literal("Exporting deck on client..."), false);
                                     return 1;

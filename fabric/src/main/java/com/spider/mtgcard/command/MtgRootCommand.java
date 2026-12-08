@@ -9,7 +9,6 @@ public final class MtgRootCommand {
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> {
             var root = literal("mtg")
-                    .requires(src -> true)
                     .executes(ctx -> {
                         ctx.getSource().sendSuccess(() -> Component.literal(
                                 "/mtg commands:\n" +
